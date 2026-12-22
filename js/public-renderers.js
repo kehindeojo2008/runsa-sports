@@ -142,7 +142,7 @@ export async function loadFixturesForIndex(tbodySelector) {
       <td>${escapeHtml(it.sport||'')}</td>
       <td>${escapeHtml(it.matchup||'')}${hasScore?`<br><strong>${escapeHtml(it.homeScore??'—')} : ${escapeHtml(it.awayScore??'—')}</strong>`:''}</td>
       <td>${escapeHtml(it.date||'')}</td>
-      <td>${escapeHtml(it.time||'')}</td>
+      <td>${escapeHtml(it.time||'')}${it.endTime?' – '+escapeHtml(it.endTime):''}</td>
       <td><span class="status-badge" data-status-badge style="background:${badgeBg(status)}">${badgeLabel(status)}</span></td>`;
     frag.appendChild(tr);
   });
@@ -185,7 +185,7 @@ export async function loadFixtureCards(containerSelector) {
       <div class="match-info">
         ${(it.homeLogo || it.awayLogo) ? '<div class="vs-circle">VS</div>' : ''}
         ${hasScore?`<strong class="match-score">${escapeHtml(it.homeScore??'—')} : ${escapeHtml(it.awayScore??'—')}</strong>`:''}
-        <span class="match-time">${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}</span>
+        <span class="match-time">${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}${it.endTime?' – '+escapeHtml(it.endTime):''}</span>
         <span class="match-venue">${escapeHtml(it.venue||'')}</span><br>
         <span class="status ${status}" data-status-pill>${statusPillText(status)}</span>
       </div>
