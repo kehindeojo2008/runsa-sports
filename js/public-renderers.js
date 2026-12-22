@@ -121,7 +121,12 @@ export async function loadFixturesForIndex(tbodySelector) {
   const items = (await fetchAll('fixtures'))
     .filter(f => (f.status||'upcoming') !== 'completed')
     .filter(f => !shouldHideFixture(f, now));
-  if (!items.length) return;
+  const section = document.getElementById('fixtures');
+  if (!items.length) {
+    if (section) section.hidden = true;
+    return;
+  }
+  if (section) section.hidden = false;
   // Remove the "No matches added yet" placeholder row when real items exist.
   const empty = document.getElementById('fixtures-empty-row');
   if (empty) empty.remove();
@@ -333,13 +338,11 @@ export async function loadGallery(gridSelector) {
 export async function loadAthletes(gridSelector) {
   const grid = document.querySelector(gridSelector);
   if (!grid) return;
-  const [items, meta] = await Promise.all([fetchAll('athletes', 'order', 'asc'), fetchAll('meta')]);
-  const managed = meta.some(item => item.id === 'people-sections-managed');
-  if (!managed) return;
-  if (!items.length) {
-    grid.replaceChildren();
-    return;
-  }
+  try {
+    const [items, meta] = await Promise.all([fetchAll('athletes', 'order', 'asc'), fetchAll('meta')]);
+    const managed = meta.some(item => item.id === 'people-sections-managed');
+    if (!managed) return;
+    if (!items.length) { grid.replaceChildren(); return; }
   const frag = document.createDocumentFragment();
   items.forEach(it => {
     const card = document.createElement('div');
@@ -352,20 +355,21 @@ export async function loadAthletes(gridSelector) {
       </div>`;
     frag.appendChild(card);
   });
-  grid.replaceChildren(frag);
+    grid.replaceChildren(frag);
+  } finally {
+    grid.classList.remove('people-data-loading');
+  }
 }
 
 // ── EXECUTIVES — index.html ──
 export async function loadExecutives(gridSelector) {
   const grid = document.querySelector(gridSelector);
   if (!grid) return;
-  const [items, meta] = await Promise.all([fetchAll('executives', 'order', 'asc'), fetchAll('meta')]);
-  const managed = meta.some(item => item.id === 'people-sections-managed');
-  if (!managed) return;
-  if (!items.length) {
-    grid.replaceChildren();
-    return;
-  }
+  try {
+    const [items, meta] = await Promise.all([fetchAll('executives', 'order', 'asc'), fetchAll('meta')]);
+    const managed = meta.some(item => item.id === 'people-sections-managed');
+    if (!managed) return;
+    if (!items.length) { grid.replaceChildren(); return; }
   const frag = document.createDocumentFragment();
   items.forEach(it => {
     const card = document.createElement('div');
@@ -380,7 +384,10 @@ export async function loadExecutives(gridSelector) {
       </div>`;
     frag.appendChild(card);
   });
-  grid.replaceChildren(frag);
+    grid.replaceChildren(frag);
+  } finally {
+    grid.classList.remove('people-data-loading');
+  }
 }
 
 // ── NEXT BIG MATCH (singleton meta/nextBigMatch) ──
