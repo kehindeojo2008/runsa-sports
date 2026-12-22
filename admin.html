@@ -234,6 +234,7 @@
       <select id="sub-track-status"><option value="upcoming">Upcoming</option><option value="live">Live</option></select>
     </label>
     <label id="sub-time-field" hidden>Start time <input id="sub-time" type="time"></label>
+    <label id="sub-end-time-field" hidden>End time <input id="sub-end-time" type="time"></label>
     <label id="sub-venue-field">Venue <input id="sub-venue"></label>
     <label id="sub-summary-field" class="full">Summary / caption <textarea id="sub-summary"></textarea></label>
     <label id="sub-content-field" class="full">Article content <textarea id="sub-content"></textarea></label>
@@ -290,7 +291,7 @@
     </nav>
 
     <main class="main">
-      <section id="director-approvals" class="card"><h2>Sport director registrations</h2><p class="section-sub">Approve a director before they can access the portal.</p><div id="director-approval-list">Loading…</div></section>
+      <section id="director-approvals" class="card"><h2>Sport director registrations</h2><p class="section-sub">Approve a director before they can access the portal.</p><div id="director-approval-list">Loading…</div><h3 style="margin-top:24px">Approved sport directors</h3><div id="approved-director-list">Loading…</div></section>
       <section id="moderation" class="card"><h2>Pending submissions</h2><div id="pending-list"></div></section>
 
       <!-- ── NEWS ── -->
@@ -762,6 +763,8 @@ const updateDirectorFields=()=>{
  show('sub-track-status-field',isTrackEvent);
  show('sub-time-field',reservesSlot);
  $('sub-time').required=reservesSlot;
+ show('sub-end-time-field',reservesSlot);
+ $('sub-end-time').required=reservesSlot;
  show('sub-venue-field',isFixture||isResult||isTrack);
  $('sub-venue').required=reservesSlot;
  show('sub-summary-field',kind==='news'||isFixture||isGallery);
@@ -776,7 +779,15 @@ const updateDirectorFields=()=>{
 };
 $('sub-kind').addEventListener('change',updateDirectorFields);
 updateDirectorFields();
+async function loadApprovedDirectors(){
+ const list=$('approved-director-list');list.replaceChildren();
+ const {data,error}=await db.from('profiles').select('id,email,full_name,department').eq('role','director').eq('approval_status','approved').order('full_name');
+ if(error){list.textContent='Could not load approved directors: '+error.message;return;}
+ if(!data.length){list.textContent='No approved sport directors yet.';return;}
+ for(const profile of data){const row=document.createElement('div');row.className='director-submission';const info=document.createElement('div');info.className='director-submission-meta';const name=document.createElement('strong');name.textContent=profile.full_name||'Sport Director';const detail=document.createElement('span');detail.textContent=[profile.email,profile.department,'Approved'].filter(Boolean).join(' · ');info.append(name,detail);row.append(info);list.append(row);}
+}
 async function loadDirectorApprovals(){
+ loadApprovedDirectors();
  const list=$('director-approval-list');list.replaceChildren();
  const {data,error}=await db.from('profiles').select('id,email,full_name,department').eq('role','director').eq('approval_status','pending').order('full_name');
  if(error){list.textContent='Could not load director registrations: '+error.message;return;}
@@ -820,6 +831,7 @@ async function pendingList(){
    ['Sport',submission.sport||submission.category],
    ['Date',submission.date],
    ['Start time',submission.time],
+   ['End time',submission.endTime],
    ['Venue',submission.venue],
    ['Matchup',submission.matchup],
    ['Home team',submission.homeTeam||submission.home],
@@ -961,6 +973,7 @@ function editDirectorSubmission(item){
  $('sub-track-category').value=data.category||'Men';
  $('sub-track-status').value=data.status||'upcoming';
  $('sub-time').value=normalizeDirectorTime(data.time);
+ $('sub-end-time').value=normalizeDirectorTime(data.endTime);
  $('sub-track-first').value=directorText(data.first);
  $('sub-track-first-mark').value=directorText(data.firstMark);
  $('sub-track-second').value=directorText(data.second);
@@ -1039,6 +1052,7 @@ $('submission-form').onsubmit=async e=>{
   if(image&&!image.startsWith('https://')&&!image.startsWith('data:'))throw Error('Use an HTTPS image URL or upload a picture.');
   const category=kind==='gallery'?$('sub-gallery-category').value:kind.startsWith('track_')?$('sub-track-category').value:val('sub-category');
   const validateSlot=()=>{
+   if(!val('sub-end-time')||val('sub-end-time')<=val('sub-time'))throw Error('End time must be later than start time on the same day.');
    if(!/^\d{4}-\d{2}-\d{2}$/.test(val('sub-date'))||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val('sub-time'))||!val('sub-venue'))throw Error('Choose a date, start time, and venue for this event.');
   };
   const getTeamPicture=async(fileId,urlId,existingValue='')=>{
@@ -1053,14 +1067,14 @@ $('submission-form').onsubmit=async e=>{
    const homeTeam=val('sub-home'),awayTeam=val('sub-away');
    if(!homeTeam||!awayTeam||!val('sub-date'))throw Error('Enter both teams and a date.');
    validateSlot();
-   data={...existing,title:val('sub-title'),category,sport:category,date:val('sub-date'),summary:val('sub-summary'),image,homeTeam,awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),venue:val('sub-venue'),matchup:homeTeam+' vs '+awayTeam,caption:val('sub-summary'),status:existing.status||'upcoming',createdAt};
+   data={...existing,title:val('sub-title'),category,sport:category,date:val('sub-date'),summary:val('sub-summary'),image,homeTeam,awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),matchup:homeTeam+' vs '+awayTeam,caption:val('sub-summary'),status:existing.status||'upcoming',createdAt};
   }else if(kind==='gallery')data={...existing,title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),caption:val('sub-summary'),image,createdAt};
   else if(kind==='results'){
    if(!val('sub-home')||!val('sub-away')||!val('sub-date'))throw Error('Enter both teams and a date.');
    data={...existing,sport:category,date:val('sub-date'),home:val('sub-home'),away:val('sub-away'),homeScore:$('sub-home-score').value,awayScore:$('sub-away-score').value,venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
   }else if(kind==='track_fixtures'){
    validateSlot();
-   data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,status:$('sub-track-status').value,date:val('sub-date'),time:val('sub-time'),venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
+   data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,status:$('sub-track-status').value,date:val('sub-date'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
   }
   else if(kind==='track_results'){
    if(!val('sub-track-first')||!val('sub-track-first-mark'))throw Error('Enter at least the first-place athlete and their time or distance.');
