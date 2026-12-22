@@ -1316,44 +1316,7 @@ function showBlogPreview(it) {
           <h1>${escapeHtml(it.title || '')}</h1><p>${escapeHtml(it.date || '')}</p>
         </div>
       </header><article>${it.content || ''}</article>
-    <datalist id="fixture-venues"><option value="RUN SPORT COMPLEX"></option><option value="BASKETBALL COURT"></option><option value="VOLLEYBALL COURT"></option><option value="TENNIS COURT"></option><option value="Other"></option></datalist>
-
-<!-- Venue picker: choose a preset or enter a custom venue. -->
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const venues=['RUN SPORT COMPLEX','BASKETBALL COURT','VOLLEYBALL COURT','TENNIS COURT'];
-  for(const id of ['sub-venue','fixtures-venue','results-venue','trackfix-venue','trackres-venue']){
-    const input=document.getElementById(id);
-    if(!input) continue;
-    const select=document.createElement('select');
-    select.setAttribute('aria-label','Choose venue');
-    select.style.cssText='width:100%;margin-bottom:8px;';
-    select.add(new Option('Select a venue',''));
-    venues.forEach(v=>select.add(new Option(v,v)));
-    select.add(new Option('Other (type a venue)','Other'));
-    input.removeAttribute('list');
-    input.placeholder='Type a custom venue';
-    input.parentNode.insertBefore(select,input);
-    const sync=()=>{
-      const value=input.value.trim();
-      select.value=venues.includes(value)?value:(value?'Other':'');
-      input.hidden=select.value!=='Other';
-    };
-    select.addEventListener('change',()=>{
-      input.value=select.value==='Other'?'':select.value;
-      input.hidden=select.value!=='Other';
-      if(select.value==='Other')input.focus();
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-    });
-    input.addEventListener('input',()=>{if(!input.hidden) return;sync();});
-    if(input.form)input.form.addEventListener('reset',()=>setTimeout(sync,0));
-    // Keep the picker in sync when an existing record is loaded for editing.
-    const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-    Object.defineProperty(input,'value',{configurable:true,get(){return descriptor.get.call(this);},set(v){descriptor.set.call(this,v);sync();}});
-    sync();
-  }
-});
-</script>
+    
 </body></html>`;
   $('blog-preview-frame').hidden = false;
 }
@@ -1955,6 +1918,44 @@ function loadAll() {
   loadBigMatch();
   cleanupConcludedFixtures();
 }
+</script>
+<datalist id="fixture-venues"><option value="RUN SPORT COMPLEX"></option><option value="BASKETBALL COURT"></option><option value="VOLLEYBALL COURT"></option><option value="TENNIS COURT"></option><option value="Other"></option></datalist>
+
+<!-- Venue picker: choose a preset or enter a custom venue. -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const venues=['RUN SPORT COMPLEX','BASKETBALL COURT','VOLLEYBALL COURT','TENNIS COURT'];
+  for(const id of ['sub-venue','fixtures-venue','results-venue','trackfix-venue','trackres-venue']){
+    const input=document.getElementById(id);
+    if(!input) continue;
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','Choose venue');
+    select.style.cssText='width:100%;margin-bottom:8px;';
+    select.add(new Option('Select a venue',''));
+    venues.forEach(v=>select.add(new Option(v,v)));
+    select.add(new Option('Other (type a venue)','Other'));
+    input.removeAttribute('list');
+    input.placeholder='Type a custom venue';
+    input.parentNode.insertBefore(select,input);
+    const sync=()=>{
+      const value=input.value.trim();
+      select.value=venues.includes(value)?value:(value?'Other':'');
+      input.hidden=select.value!=='Other';
+    };
+    select.addEventListener('change',()=>{
+      input.value=select.value==='Other'?'':select.value;
+      input.hidden=select.value!=='Other';
+      if(select.value==='Other')input.focus();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    input.addEventListener('input',()=>{if(!input.hidden) return;sync();});
+    if(input.form)input.form.addEventListener('reset',()=>setTimeout(sync,0));
+    // Keep the picker in sync when an existing record is loaded for editing.
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    Object.defineProperty(input,'value',{configurable:true,get(){return descriptor.get.call(this);},set(v){descriptor.set.call(this,v);sync();}});
+    sync();
+  }
+});
 </script>
 </body>
 </html>
