@@ -195,7 +195,7 @@
       <button type="submit">Sign In</button>
       <button type="button" id="show-register" class="login-secondary">Register as Sport Director</button>
     </form>
-  <form id="register-form" style="display:none"><input id="reg-name" placeholder="Full name" required><input id="reg-dept" placeholder="Department" required><input id="reg-email" type="email" placeholder="Email" required><input id="reg-password" type="password" minlength="8" placeholder="Password" required><button>Create account</button><button type="button" id="back-login" class="login-secondary">Back to sign in</button></form>
+  <form id="register-form" style="display:none"><input id="reg-name" placeholder="Full name" required><input id="reg-dept" placeholder="Department" required><input id="reg-phone" type="tel" placeholder="Phone number (e.g. +234...)" autocomplete="tel" required><input id="reg-email" type="email" placeholder="Email" required><input id="reg-password" type="password" minlength="8" placeholder="Password" required><button>Create account</button><button type="button" id="back-login" class="login-secondary">Back to sign in</button></form>
 </div>
 </div>
 
@@ -711,7 +711,7 @@ const showError=message=>{$('login-error').textContent=message;$('login-error').
 $('show-register').onclick=()=>{$('login-form').style.display='none';$('register-form').style.display='grid';};
 $('back-login').onclick=()=>{$('register-form').style.display='none';$('login-form').style.display='grid';};
 $('register-form').onsubmit=async e=>{
- e.preventDefault();const {error}=await auth.signUp({email:$('reg-email').value,password:$('reg-password').value,options:{data:{full_name:$('reg-name').value,department:$('reg-dept').value}}});
+ e.preventDefault();const {error}=await auth.signUp({email:$('reg-email').value,password:$('reg-password').value,options:{data:{full_name:$('reg-name').value,department:$('reg-dept').value,phone:$('reg-phone').value.trim()}}});
  if(error)return showError(error.message);showError('Registration submitted. You can access the portal after an administrator approves your account.');$('back-login').click();
 };
 $('director-logout').onclick=()=>signOut(auth);
@@ -781,22 +781,22 @@ $('sub-kind').addEventListener('change',updateDirectorFields);
 updateDirectorFields();
 async function loadApprovedDirectors(){
  const list=$('approved-director-list');list.replaceChildren();
- const {data,error}=await db.from('profiles').select('id,email,full_name,department').eq('role','director').eq('approval_status','approved').order('full_name');
+ const {data,error}=await db.from('profiles').select('id,email,full_name,department,phone').eq('role','director').eq('approval_status','approved').order('full_name');
  if(error){list.textContent='Could not load approved directors: '+error.message;return;}
  if(!data.length){list.textContent='No approved sport directors yet.';return;}
- for(const profile of data){const row=document.createElement('div');row.className='director-submission';const info=document.createElement('div');info.className='director-submission-meta';const name=document.createElement('strong');name.textContent=profile.full_name||'Sport Director';const detail=document.createElement('span');detail.textContent=[profile.email,profile.department,'Approved'].filter(Boolean).join(' · ');info.append(name,detail);row.append(info);list.append(row);}
+ for(const profile of data){const row=document.createElement('div');row.className='director-submission';const info=document.createElement('div');info.className='director-submission-meta';const name=document.createElement('strong');name.textContent=profile.full_name||'Sport Director';const detail=document.createElement('span');detail.textContent=[profile.email,profile.phone,profile.department,'Approved'].filter(Boolean).join(' · ');info.append(name,detail);row.append(info);list.append(row);}
 }
 async function loadDirectorApprovals(){
  loadApprovedDirectors();
  const list=$('director-approval-list');list.replaceChildren();
- const {data,error}=await db.from('profiles').select('id,email,full_name,department').eq('role','director').eq('approval_status','pending').order('full_name');
+ const {data,error}=await db.from('profiles').select('id,email,full_name,department,phone').eq('role','director').eq('approval_status','pending').order('full_name');
  if(error){list.textContent='Could not load director registrations: '+error.message;return;}
  if(!data.length){list.textContent='No director registrations are awaiting approval.';return;}
  for(const profile of data){
   const row=document.createElement('div');row.className='director-submission';
   const info=document.createElement('div');info.className='director-submission-meta';
   const name=document.createElement('strong');name.textContent=profile.full_name||'Director registration';
-  const department=document.createElement('span');department.textContent=[profile.email,profile.department].filter(Boolean).join(' · ')||'No contact details provided';
+  const department=document.createElement('span');department.textContent=[profile.email,profile.phone,profile.department].filter(Boolean).join(' · ')||'No contact details provided';
   info.append(name,department);
   const actions=document.createElement('div');actions.className='director-submission-actions';
   for(const [label,approvalStatus,className] of [['Approve','approved','btn-primary'],['Reject','rejected','btn-danger']]){
