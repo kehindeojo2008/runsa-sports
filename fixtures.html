@@ -306,6 +306,23 @@
       .team { flex-direction: row; justify-content: center; }
       .team img { width: 50px; height: 50px; }
     }
+  
+    /* Keep both crests and the VS on one row at every screen size. */
+    .match-card {
+      grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+      grid-template-rows: auto auto;
+      gap: 12px clamp(8px,3vw,32px);
+      padding: clamp(14px,4vw,30px);
+    }
+    .match-card > .team { grid-row:1; min-width:0; flex-direction:column; justify-content:center; gap:8px; }
+    .match-card > .team:first-child { grid-column:1; }
+    .match-card > .team:last-child { grid-column:3; }
+    .match-card > .team img { width:clamp(48px,12vw,90px); height:clamp(48px,12vw,90px); object-fit:contain; }
+    .match-card > .team h3 { overflow-wrap:anywhere; font-size:clamp(1rem,3vw,1.8rem); }
+    .match-card > .vs-circle { grid-column:2; grid-row:1; align-self:center; width:clamp(32px,7vw,50px); height:clamp(32px,7vw,50px); margin:0; font-size:clamp(1rem,3vw,1.5rem); }
+    .match-card > .match-info { grid-column:1 / -1; grid-row:2; order:0; padding:12px 0 0; margin:0; border:0; border-top:1px solid #eee; }
+    .match-card .match-time { font-size:clamp(.85rem,2.5vw,1.1rem); }
+
   </style>
 </head>
 <body>
