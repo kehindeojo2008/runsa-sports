@@ -842,7 +842,7 @@ async function pendingList(){
   const fields=document.createElement('div');fields.className='pending-fields';
   // Director submissions may store times as clock strings or epoch milliseconds.
   const pendingClock=(clock,stamp)=>{
-   if(typeof clock==='string' && /^\\d{2}:\\d{2}/.test(clock))return clock.slice(0,5);
+   if(typeof clock==='string' && /^\d{2}:\d{2}/.test(clock))return clock.slice(0,5);
    if(stamp===undefined||stamp===null||stamp==='')return '';
    const ms=Number(stamp);
    if(!Number.isFinite(ms)||ms<=0)return '';
@@ -899,8 +899,8 @@ async function pendingList(){
   for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
    const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
    if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) &&
-      (!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(submission.time||'') ||
-       !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(submission.endTime||'') ||
+      (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(submission.time||'') ||
+       !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(submission.endTime||'') ||
        submission.endTime<=submission.time)){
     button.disabled=true;
     button.title='Start and end times are required. Reject and ask the director to resubmit.';
