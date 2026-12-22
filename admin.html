@@ -237,7 +237,7 @@
     </label>
     <label id="sub-time-field" hidden>Start time <input id="sub-time" type="time"></label>
     <label id="sub-end-time-field" hidden>End time <input id="sub-end-time" type="time"></label>
-    <label id="sub-venue-field">Venue <input id="sub-venue"></label>
+    <label id="sub-venue-field">Venue <input id="sub-venue" list="fixture-venues" placeholder="Select or type a venue"></label>
     <label id="sub-summary-field" class="full">Summary / caption <textarea id="sub-summary"></textarea></label>
     <label id="sub-content-field" class="full">Article content <textarea id="sub-content"></textarea></label>
     <label id="sub-track-first-field" hidden>1st place — athlete <input id="sub-track-first"></label>
@@ -465,7 +465,7 @@
                 <input type="url" id="fixtures-awaylogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
                 <img class="img-preview" id="fixtures-awaylogo-image-preview" />
               </div>
-              <div class="full"><label>Venue (optional)</label><input type="text" id="fixtures-venue" placeholder="Main Stadium" /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="fixtures-venue" list="fixture-venues" placeholder="Select or type a venue" required /></div>
             </div>
             <div class="btn-row">
               <button type="submit" class="btn btn-primary">Save Fixture</button>
@@ -1292,7 +1292,8 @@ function showBlogPreview(it) {
           <h1>${escapeHtml(it.title || '')}</h1><p>${escapeHtml(it.date || '')}</p>
         </div>
       </header><article>${it.content || ''}</article>
-    </body></html>`;
+    <datalist id="fixture-venues"><option value="RUN SPORT COMPLEX"></option><option value="BASKETBALL COURT"></option><option value="VOLLEYBALL COURT"></option><option value="TENNIS COURT"></option></datalist>
+</body></html>`;
   $('blog-preview-frame').hidden = false;
 }
 function clearBlogPreview() {
