@@ -162,6 +162,7 @@
     #athletes { background: var(--navy); color: white; }
     .title-white { color: white; }
     .athlete-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; }
+    .people-data-loading { visibility: hidden; }
     .athlete-card {
       position: relative; height: 350px; border-radius: 15px; overflow: hidden;
       cursor: pointer; border: 1px solid rgba(255,255,255,0.1);
@@ -835,7 +836,7 @@ At Redeemer’s University Nigeria, sport is not just an extracurricular activit
     <h2 class="title title-white">Our Star Athletes</h2>
     <div class="divider"></div>
   </div>
-  <div class="athlete-grid">
+  <div class="athlete-grid people-data-loading">
     <div class="athlete-card">
       <img src="pictures/MTN.webp" alt="Kehinde Ojo">
       <div class="athlete-info">
@@ -939,7 +940,7 @@ At Redeemer’s University Nigeria, sport is not just an extracurricular activit
   </div>
 
   <h3 class="title" style="font-size: 30px; margin: 40px 0 30px;">The Team</h3>
-  <div class="exec-grid">
+  <div class="exec-grid people-data-loading">
     <div class="exec-card">
       <div class="exec-img-container"><img src="pictures/MTN.webp" alt="Kehinde Ojo"></div>
       <div class="exec-info"><h4>Kehinde Ojo</h4><p class="exec-role">Sport Director</p></div>
@@ -1168,6 +1169,11 @@ At Redeemer’s University Nigeria, sport is not just an extracurricular activit
     link.addEventListener('click', () => {
       navList.classList.remove('active');
       menuToggle.textContent = '☰';
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) target.classList.add('active');
+      }
     });
   });
 
