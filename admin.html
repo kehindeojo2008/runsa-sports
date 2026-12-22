@@ -207,8 +207,7 @@
       <select id="sub-kind"><option value="news">News</option><option value="fixtures">Fixture</option><option value="results">Match result / score</option><option value="track_fixtures">Track &amp; field event</option><option value="track_results">Track &amp; field result</option><option value="gallery">Picture</option></select>
     </label>
     <label id="sub-title-field" class="full">Title <input id="sub-title" required></label>
-    <label id="sub-category-field">Category / sport <input id="sub-category" list="director-sports" placeholder="Select or type a sport" autocomplete="off" required></label>
-    <datalist id="director-sports"><option value="Football"></option><option value="Basketball"></option><option value="Athletics"></option><option value="Volleyball"></option><option value="Chess"></option><option value="Scrabble"></option><option value="Badminton"></option><option value="Table Tennis"></option><option value="Tennis"></option><option value="Handball"></option><option value="Swimming"></option><option value="Rugby"></option><option value="Hockey"></option><option value="Other"></option></datalist>
+    <label id="sub-category-field">Category / sport <select id="sub-category" required><option value="">Select a sport</option><option value="Football"></option><option value="Basketball"></option><option value="Athletics"></option><option value="Volleyball"></option><option value="Chess"></option><option value="Scrabble"></option><option value="Badminton"></option><option value="Table Tennis"></option><option value="Tennis"></option><option value="Handball"></option><option value="Swimming"></option><option value="Rugby"></option><option value="Hockey"></option><option value="Other"></option></select></label>
     <label id="sub-gallery-category-field" hidden>Sport
       <select id="sub-gallery-category">
         <option value="football">Football</option><option value="basketball">Basketball</option><option value="athletics">Athletics</option><option value="volleyball">Volleyball</option><option value="chess">Chess</option><option value="scrabble">Scrabble</option><option value="badminton">Badminton</option><option value="table-tennis">Table Tennis</option><option value="tennis">Tennis</option>
@@ -973,7 +972,10 @@ function editDirectorSubmission(item){
  const data=item.data;
  $('sub-format').value=data.event&&!data.homeTeam&&!data.awayTeam?'single':'match'; $('sub-event').value=directorText(data.event); updateDirectorFields();
  $('sub-title').value=directorText(data.title);
- $('sub-category').value=directorText(data.sport||data.category);
+ const savedSport=directorText(data.sport||data.category);
+ const sportSelect=$('sub-category');
+ if(savedSport&&!Array.from(sportSelect.options).some(o=>o.value===savedSport))sportSelect.add(new Option(savedSport,savedSport));
+ sportSelect.value=savedSport;
  $('sub-gallery-category').value=data.category||'football';
  $('sub-date').value=(data.date||'').slice(0,10);
  $('sub-home').value=directorText(data.homeTeam||data.home);
