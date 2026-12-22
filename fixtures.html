@@ -337,6 +337,7 @@
       <li><a href="index.html">Home</a></li>
       <li><a href="news.html">News</a></li>
       <li><a href="fixtures.html">Fixtures</a></li>
+      <li><a href="results.html">Results</a></li>
       <li><a href="index.html#athletes">Athletes</a></li>
       <li><a href="photos.html">Gallery</a></li>
       <li><a href="index.html#scholarship">Scholarship</a></li>
@@ -346,7 +347,7 @@
 
   <header class="fixture-hero">
     <p class="hero-tag">THE ARENA</p>
-    <h1 class="hero-title">FIXTURES & RESULTS</h1>
+    <h1 class="hero-title">FIXTURES</h1>
     
     <div class="next-match-timer">
       <div class="timer-unit">
@@ -377,14 +378,9 @@
   <section class="fixtures-container">
     <!-- Match cards are loaded from Firestore via the admin panel. -->
   </section>
-  <p id="fixtures-empty-msg" class="empty-msg" role="status" hidden>No fixtures or results are available at the moment. Please check back later.</p>
+  <p id="fixtures-empty-msg" class="empty-msg" role="status" hidden>No fixtures are available at the moment. Please check back later.</p>
 
-  <!-- TRACK & FIELD RESULTS (shown on All Sports + Athletics, hidden on Football/Basketball/Volleyball) -->
-  <section class="track-results-section" id="track-results-section">
-    <h2 class="section-title">Track & Field Results</h2>
-    <p class="section-subtitle">Recent event finishes &amp; podiums</p>
-    <div class="track-results-grid" id="track-results-grid"></div>
-  </section>
+
 
  <footer>
   <div class="footer-grid">
@@ -493,16 +489,16 @@
   </script>
 <script type="module">
   import {
-    loadFixtureCards, loadResultsForFixturesPage, loadTrackResultsForFixturesPage,
+    loadFixtureCards,
     loadNextBigMatch, startFixtureLiveTicker
   } from './js/public-renderers.js';
   (async () => {
-    await loadResultsForFixturesPage('.fixtures-container');
+    
     await loadFixtureCards('.fixtures-container');
     const fixtureContainer = document.querySelector('.fixtures-container');
     const emptyMessage = document.getElementById('fixtures-empty-msg');
     if (emptyMessage) emptyMessage.hidden = !!(fixtureContainer && fixtureContainer.querySelector('.match-card'));
-    await loadTrackResultsForFixturesPage('#track-results-grid');
+    
     loadNextBigMatch();
     startFixtureLiveTicker();
   })();
