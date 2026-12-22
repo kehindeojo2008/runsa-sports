@@ -450,10 +450,10 @@
               <div><label>Date</label><input type="date" id="fixtures-date" required /></div>
               <div><label>Start time</label><input type="time" id="fixtures-time" required /></div>
               <div><label>End time</label><input type="time" id="fixtures-endtime" required /></div>
-              <div><label>Start date &amp; time (for live status)</label>
+              <div hidden><label>Start date &amp; time (for live status)</label>
                 <input type="datetime-local" id="fixtures-startat" />
               </div>
-              <div><label>End date &amp; time (auto-conclude + delete after 5 min)</label>
+              <div hidden><label>End date &amp; time (auto-conclude + delete after 5 min)</label>
                 <input type="datetime-local" id="fixtures-endat" />
               </div>
               <div><label>Home team logo (optional)</label>
@@ -1411,8 +1411,8 @@ fixturesForm.addEventListener('submit', async (e) => {
   try {
     const id = $('fixtures-id').value;
     if (!$('fixtures-venue').value.trim() || !$('fixtures-endtime').value || $('fixtures-endtime').value <= $('fixtures-time').value) { toast('Choose a venue and an end time later than the start time.', 'error'); return; }
-    const startMs = dtLocalToMillis($('fixtures-startat').value);
-    const endMs = dtLocalToMillis($('fixtures-endat').value);
+    const startMs = dtLocalToMillis($('fixtures-date').value+'T'+$('fixtures-time').value);
+    const endMs = dtLocalToMillis($('fixtures-date').value+'T'+$('fixtures-endtime').value);
     if (startMs && endMs && endMs <= startMs) {
       toast('End time must be after start time', 'error'); return;
     }
