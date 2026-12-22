@@ -173,8 +173,8 @@ export async function loadFixtureCards(containerSelector) {
     const status = statusForFixture(it, now);
     const hasScore = it.homeScore !== undefined || it.awayScore !== undefined;
     const matchup = (it.matchup||'').split(/\s+vs\s+/i);
-    const home = matchup[0] || it.matchup || '';
-    const away = matchup[1] || '';
+    const home = it.homeTeam || it.home || matchup[0] || it.matchup || '';
+    const away = it.awayTeam || it.away || matchup[1] || '';
     const homeImage = it.homeLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.homeLogo)}" alt="">` : '';
     const awayImage = it.awayLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.awayLogo)}" alt="">` : '';
     card.innerHTML = `
@@ -182,8 +182,8 @@ export async function loadFixtureCards(containerSelector) {
         ${homeImage}
         <h3>${escapeHtml(home)}</h3>
       </div>
+      <div class="vs-circle">VS</div>
       <div class="match-info">
-        ${(it.homeLogo || it.awayLogo) ? '<div class="vs-circle">VS</div>' : ''}
         ${hasScore?`<strong class="match-score">${escapeHtml(it.homeScore??'—')} : ${escapeHtml(it.awayScore??'—')}</strong>`:''}
         <span class="match-time">${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}${it.endTime?' – '+escapeHtml(it.endTime):''}</span>
         <span class="match-venue">${escapeHtml(it.venue||'')}</span><br>
@@ -220,8 +220,8 @@ export async function loadResultsForFixturesPage(containerSelector) {
         ${homeImage}
         <h3>${escapeHtml(it.home||'')}</h3>
       </div>
+      <div class="vs-circle">FT</div>
       <div class="match-info">
-        ${(it.homeLogo || it.awayLogo) ? '<div class="vs-circle">FT</div>' : ''}
         <span class="match-time">${escapeHtml(it.homeScore)} : ${escapeHtml(it.awayScore)}</span>
         <span class="match-venue">${escapeHtml(it.venue||it.date||'')}</span><br>
         <span class="status" style="background:#0a2540; color:#fff; padding:4px 10px; border-radius:6px; font-size:12px;">FULL TIME</span>
