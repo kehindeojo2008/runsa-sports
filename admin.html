@@ -1598,7 +1598,7 @@ async function cleanupConcludedFixtures() {
       if (isFinite(end) && end > 0 && now >= end + FIVE_MIN_MS) dead.push(d.id);
     });
     if (!dead.length) return;
-    await Promise.all(dead.map(id => deleteDoc(doc(db, 'fixtures', id)));
+    await Promise.all(dead.map(id => deleteDoc(doc(db, 'fixtures', id))));
     renderFixtures();
   } catch (_) { /* ignore — admin not signed in or rules deny */ }
 }
