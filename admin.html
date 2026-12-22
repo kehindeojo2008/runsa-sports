@@ -898,6 +898,13 @@ async function pendingList(){
   const actions=document.createElement('div');actions.className='pending-actions';
   for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
    const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
+   if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) &&
+      (!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(submission.time||'') ||
+       !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(submission.endTime||'') ||
+       submission.endTime<=submission.time)){
+    button.disabled=true;
+    button.title='Start and end times are required. Reject and ask the director to resubmit.';
+   }
    button.addEventListener('click',async()=>{
     actions.querySelectorAll('button').forEach(action=>action.disabled=true);
     const {error:updateError}=await db.from('content').update({status}).eq('id',item.id);
