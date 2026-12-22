@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RUNSA Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0a2540; --navy-2:#0f3661; --gold:#f4c430; --bg:#f4f6fa; --card:#ffffff; --text:#1a1a1a; --muted:#6b7280; --border:#e5e7eb; --danger:#dc2626; --success:#059669; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:'Inter', sans-serif; background:var(--bg); color:var(--text); }
+  h1,h2,h3,h4 { font-family:'Bebas Neue', sans-serif; letter-spacing:1px; color:var(--navy); }
+
+  /* ── LOGIN ── */
+  #login-screen { min-height:100vh; min-height:100svh; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 15% 15%,#1d4ed8 0,transparent 34%),linear-gradient(135deg, var(--navy), var(--navy-2)); padding:clamp(12px,4vw,28px); }
+  .login-box { background:white; padding:clamp(22px,6vw,40px); border-radius:16px; box-shadow:0 30px 60px rgba(0,0,0,.3); width:100%; max-width:420px; }
+  .login-box h1 { font-size:clamp(28px,8vw,36px); text-align:center; margin-bottom:6px; }
+  .login-box p.sub { text-align:center; color:var(--muted); margin-bottom:25px; font-size:14px; }
+  .login-box form { display:grid; gap:12px; }
+  .login-box input { width:100%; min-height:48px; padding:12px 14px; border:1px solid var(--border); border-radius:8px; font-size:16px; margin:0; font-family:inherit; }
+  .login-box button { width:100%; min-height:48px; padding:12px 14px; background:var(--navy); color:white; border:none; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer; letter-spacing:.5px; }
+  .login-box button:hover { background:var(--navy-2); }
+  .login-box .login-secondary { background:#eef2ff; color:var(--navy); border:1px solid #c7d2fe; }
+  .login-box .login-secondary:hover { background:#e0e7ff; }
+  .login-error { background:#fee; color:var(--danger); padding:10px; border-radius:6px; font-size:13px; margin-bottom:12px; display:none; overflow-wrap:anywhere; }
+
+  /* ── APP SHELL ── */
+  #app { display:none; min-height:100vh; }
+  .topbar { background:var(--navy); color:white; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  .topbar .brand { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue', sans-serif; font-size:22px; letter-spacing:1.5px; }
+  .topbar .brand img { height:32px; }
+  .topbar .user-info { display:flex; align-items:center; gap:14px; font-size:13px; }
+  .topbar button { background:var(--gold); color:var(--navy); border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer; font-size:13px; }
+
+  .layout { display:grid; grid-template-columns:240px minmax(0,1fr); min-height:calc(100vh - 60px); }
+  .sidebar { background:white; border-right:1px solid var(--border); padding:20px 0; }
+  .sidebar a { display:block; padding:12px 24px; color:var(--text); text-decoration:none; font-size:14px; font-weight:600; border-left:3px solid transparent; cursor:pointer; }
+  .sidebar a:hover { background:var(--bg); }
+  .sidebar a.active { background:var(--bg); border-left-color:var(--gold); color:var(--navy); }
+  .main { min-width:0; padding:30px; overflow:auto; }
+  .main h2 { font-size:30px; margin-bottom:6px; }
+  .main p.section-sub { color:var(--muted); margin-bottom:24px; font-size:14px; }
+
+  /* ── FORMS ── */
+  .card { background:var(--card); border-radius:10px; padding:24px; margin-bottom:24px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .card h3 { font-size:20px; margin-bottom:16px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-grid .full { grid-column:1 / -1; }
+  label { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:5px; }
+  input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=time], input[type=url], select, textarea {
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; font-family:inherit; font-size:14px;
+  }
+  textarea { resize:vertical; min-height:120px; }
+  input[type=file] { font-size:13px; }
+  .img-preview { margin-top:8px; max-width:200px; max-height:140px; border-radius:6px; border:1px solid var(--border); display:none; }
+  .btn { padding:10px 18px; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px; font-family:inherit; line-height:1.25; transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .btn:hover { transform:translateY(-1px); box-shadow:0 5px 12px rgba(15,23,42,.14); filter:brightness(1.03); }
+  .btn:disabled { opacity:.62; cursor:wait; transform:none; box-shadow:none; }
+  .btn-primary { background:var(--navy); color:white; }
+  .btn-primary:hover { background:var(--navy-2); }
+  .btn-secondary { background:#e5e7eb; color:var(--text); }
+  .btn-danger { background:var(--danger); color:white; }
+  .btn-sm { padding:6px 12px; font-size:12px; }
+  .btn-row { display:flex; gap:8px; margin-top:14px; }
+  .toast { position:fixed; bottom:24px; right:24px; padding:14px 20px; border-radius:8px; color:white; font-weight:600; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.2); display:none; z-index:1000; }
+  .toast.success { background:var(--success); }
+  .toast.error { background:var(--danger); }
+
+  /* ── ITEM LIST ── */
+  .item-list { display:grid; gap:12px; }
+  .item-row { display:grid; grid-template-columns:80px 1fr auto; gap:14px; align-items:center; padding:12px; background:white; border:1px solid var(--border); border-radius:8px; }
+  .item-row img { width:80px; height:60px; object-fit:cover; border-radius:5px; background:#eee; }
+  .item-row .item-meta { min-width:0; }
+  .item-row .item-meta h4 { font-family:inherit; font-size:14px; font-weight:700; color:var(--text); margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:0; }
+  .item-row .item-meta p { font-size:12px; color:var(--muted); }
+  .item-row .item-actions { display:flex; gap:6px; }
+  .empty { text-align:center; padding:30px; color:var(--muted); font-size:14px; }
+  .loading { text-align:center; padding:30px; color:var(--muted); font-size:14px; }
+  .blog-preview-frame { display:block; width:100%; min-height:75vh; border:1px solid var(--border); border-radius:8px; background:white; }
+  .blog-preview-link { display:inline-block; margin:-6px 0 16px; color:var(--navy-2); font-size:13px; font-weight:700; }
+  #blog-preview-link[hidden], #blog-preview-frame[hidden] { display:none; }
+
+  .section { display:none; }
+  .section.active { display:block; }
+
+  .director-panel { width:calc(100% - 32px); max-width:800px; margin:clamp(16px, 5vw, 48px) auto; padding:20px; border-radius:18px; background:linear-gradient(145deg,#eff6ff,#f0fdfa 60%,#fffbeb); }
+  .director-panel, .director-panel * { min-width:0; }
+  .director-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; padding:24px; border-radius:14px; color:white; background:linear-gradient(120deg,#0a2540,#1d4ed8 58%,#0f766e); box-shadow:0 12px 28px rgba(10,37,64,.18); }
+  .director-header h1 { color:white; font-size:clamp(28px, 6vw, 40px); overflow-wrap:anywhere; }
+  .director-header p { color:rgba(255,255,255,.82); margin-top:4px; }
+  .director-header .btn-secondary { background:#fff; color:var(--navy); border:1px solid rgba(255,255,255,.6); }
+  .director-form { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; border-top:4px solid var(--gold); }
+  .director-form > label { min-width:0; margin:0; }
+  .director-form > label:not([hidden]) { color:#12345a; }
+  .director-form > label.full { grid-column:1 / -1; }
+  .director-form input:not([type=file]), .director-form select, .director-form textarea,
+  .director-score-form input { margin-top:5px; min-height:44px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fbff; color:#102a43; }
+  .director-form textarea { min-height:108px; }
+  .director-form input[type=file] { display:block; width:100%; max-width:100%; margin-top:6px; padding:10px; border:1px dashed #7c9bc2; border-radius:9px; background:#f3f8ff; color:#334155; }
+  .director-form input:focus, .director-form select:focus, .director-form textarea:focus,
+  .director-score-form input:focus { outline:3px solid rgba(29,78,216,.18); border-color:#2563eb; background:white; }
+  .director-form small { display:block; color:#64748b; font-weight:400; margin-top:6px; line-height:1.5; }
+  .director-form button { justify-self:start; }
+  .director-form [hidden] { display:none; }
+  .director-form .btn-primary { background:linear-gradient(110deg,#1d4ed8,#0f766e); box-shadow:0 6px 15px rgba(29,78,216,.18); }
+  #sub-status:not(:empty) { padding:11px 13px; border-radius:9px; overflow-wrap:anywhere; }
+  #sub-status.director-message-info { background:#e0f2fe; color:#075985; }
+  #sub-status.director-message-success { background:#dcfce7; color:#166534; }
+  #sub-status.director-message-error { background:#fee2e2; color:#991b1b; }
+  .director-panel > h2 { font-size:30px; margin:28px 0 12px; }
+  .director-submission { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:white; border:1px solid #dbeafe; border-left:4px solid #0f766e; border-radius:10px; padding:14px; margin-top:10px; box-shadow:0 5px 16px rgba(10,37,64,.06); }
+  .director-submission-meta { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+  .director-submission-meta strong { display:block; color:var(--navy); margin-bottom:4px; }
+  .director-submission-meta span { color:var(--muted); font-size:13px; }
+  .director-submission-actions { display:flex; gap:10px; flex-wrap:wrap; min-width:0; }
+  .director-status { display:inline-block; margin-top:6px; padding:4px 9px; border-radius:20px; font-size:11px; font-weight:700; text-transform:capitalize; background:#fef3c7; color:#92400e; }
+  .director-status.published { background:#dcfce7; color:#166534; }
+  .director-score-panel[hidden], #sub-cancel-edit[hidden] { display:none; }
+  .director-score-panel { border:1px solid #bfdbfe; border-left:5px solid #1d4ed8; background:linear-gradient(135deg,#eff6ff,#fff); }
+  .director-score-panel h2 { color:#1d4ed8; margin-bottom:16px; }
+
+  #director-approvals { border:1px solid #a7f3d0; border-top:5px solid #0f766e; background:linear-gradient(135deg,#f0fdfa,#fff); }
+  #moderation { border:1px solid #bfdbfe; border-top:5px solid #2563eb; background:linear-gradient(135deg,#eff6ff,#fff 65%,#f5f3ff); }
+  #moderation > h2, #director-approvals > h2 { font-size:clamp(24px,4vw,32px); margin-bottom:8px; }
+  #pending-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px; }
+  .pending-card { min-width:0; padding:16px; border:1px solid #dbeafe; border-left:5px solid #2563eb; border-radius:12px; background:white; box-shadow:0 6px 18px rgba(30,64,175,.08); }
+  .pending-card:nth-child(3n+2) { border-left-color:#0f766e; background:linear-gradient(145deg,#fff,#f0fdfa); }
+  .pending-card:nth-child(3n) { border-left-color:#d97706; background:linear-gradient(145deg,#fff,#fffbeb); }
+  .pending-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px; }
+  .pending-card-head h3 { font:700 16px/1.35 Inter,sans-serif; letter-spacing:0; overflow-wrap:anywhere; }
+  .pending-kind { flex:0 0 auto; padding:5px 9px; border-radius:20px; background:#dbeafe; color:#1e40af; font-size:11px; font-weight:700; text-transform:capitalize; }
+  .pending-card:nth-child(3n+2) .pending-kind { background:#ccfbf1; color:#115e59; }
+  .pending-card:nth-child(3n) .pending-kind { background:#fef3c7; color:#92400e; }
+  .pending-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .pending-field { min-width:0; padding:9px 10px; border-radius:8px; background:rgba(241,245,249,.8); overflow-wrap:anywhere; }
+  .pending-field.full { grid-column:1/-1; }
+  .pending-field span { display:block; color:#64748b; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:3px; }
+  .pending-field strong { display:block; color:#1e293b; font-size:12px; line-height:1.45; font-weight:600; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .pending-images { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .pending-image { display:grid; gap:5px; color:#64748b; font-size:11px; font-weight:600; }
+  .pending-image img { display:block; width:min(100%,150px); height:100px; object-fit:cover; border:1px solid #dbeafe; border-radius:8px; background:#f1f5f9; }
+  .pending-actions { display:flex; gap:10px; margin-top:14px; }
+  .pending-actions .btn { flex:1; min-height:42px; }
+  .moderation-empty { grid-column:1/-1; text-align:center; padding:24px 12px; border:1px dashed #93c5fd; border-radius:10px; background:#f8fbff; color:#475569; }
+
+  @media (max-width:768px) {
+    .layout { grid-template-columns:1fr; }
+    .sidebar { display:flex; overflow-x:auto; padding:8px; border-right:none; border-bottom:1px solid var(--border); }
+    .sidebar a { white-space:nowrap; padding:10px 14px; border-left:none; border-bottom:3px solid transparent; font-size:13px; }
+    .sidebar a.active { border-left-color:transparent; border-bottom-color:var(--gold); }
+    .form-grid { grid-template-columns:1fr; }
+    .item-row { grid-template-columns:60px 1fr; }
+    .item-row .item-actions { grid-column:1 / -1; }
+    .item-row img { width:60px; height:45px; }
+    .main { padding:18px; }
+    #moderation, #director-approvals { padding:18px; }
+  }
+  @media (max-width:540px) {
+    .director-panel { width:calc(100% - 24px); margin:18px auto; }
+    .director-panel { padding:12px; }
+    .director-header { flex-direction:column; padding:18px; }
+    .director-form { grid-template-columns:1fr; gap:12px; padding:16px; }
+    .director-form > label.full { grid-column:auto; }
+    .director-form button { width:100%; }
+    .director-panel > h2 { font-size:26px; }
+    #director-logout { align-self:stretch; }
+    .director-submission { align-items:stretch; }
+    .director-submission-actions { width:100%; }
+    .director-submission-actions .btn { flex:1 1 120px; }
+    .main { padding:12px; }
+    #moderation, #director-approvals { padding:14px; border-radius:12px; }
+    #pending-list { grid-template-columns:1fr; }
+    .pending-card { padding:13px; }
+    .pending-card-head { flex-direction:column; }
+    .pending-fields { grid-template-columns:1fr; }
+    .pending-field.full { grid-column:auto; }
+    .pending-actions { gap:8px; }
+    .pending-actions .btn { padding:10px; }
+    .director-form .btn-primary { justify-self:stretch; }
+    .director-score-panel { padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────── LOGIN SCREEN ─────────── -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>RUNSA Admin</h1>
+    <p class="sub">Sign in to manage the website</p>
+    <div id="login-error" class="login-error"></div>
+    <form id="login-form">
+      <input type="email" id="login-email" placeholder="Email" required autocomplete="email" />
+      <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password" />
+      <button type="submit">Sign In</button>
+      <button type="button" id="show-register" class="login-secondary">Register as Sport Director</button>
+    </form>
+  <form id="register-form" style="display:none"><input id="reg-name" placeholder="Full name" required><input id="reg-dept" placeholder="Department" required><input id="reg-email" type="email" placeholder="Email" required><input id="reg-password" type="password" minlength="8" placeholder="Password" required><button>Create account</button><button type="button" id="back-login" class="login-secondary">Back to sign in</button></form>
+</div>
+</div>
+
+<!-- ─────────── ADMIN APP ─────────── -->
+<div id="director-panel" class="director-panel" style="display:none">
+  <div class="director-header"><div><h1>Sport Director Portal</h1><p>Welcome, <strong id="director-display-name">Sport Director</strong>. Submit content for approval.</p></div><button id="director-logout" class="btn btn-secondary">Sign out</button></div>
+  <form id="submission-form" class="card director-form">
+    <label class="full">Type
+      <select id="sub-kind"><option value="news">News</option><option value="fixtures">Fixture</option><option value="results">Match result / score</option><option value="track_fixtures">Track &amp; field event</option><option value="track_results">Track &amp; field result</option><option value="gallery">Picture</option></select>
+    </label>
+    <label id="sub-title-field" class="full">Title <input id="sub-title" required></label>
+    <label id="sub-category-field">Category / sport <input id="sub-category" required></label>
+    <label id="sub-gallery-category-field" hidden>Sport
+      <select id="sub-gallery-category">
+        <option value="football">Football</option><option value="basketball">Basketball</option><option value="athletics">Athletics</option><option value="volleyball">Volleyball</option><option value="chess">Chess</option><option value="scrabble">Scrabble</option><option value="badminton">Badminton</option><option value="table-tennis">Table Tennis</option><option value="tennis">Tennis</option>
+      </select>
+    </label>
+    <label id="sub-date-field">Date <input id="sub-date" type="date"></label>
+    <label id="sub-home-field" hidden>Home team <input id="sub-home"></label>
+    <label id="sub-away-field" hidden>Away team <input id="sub-away"></label>
+    <label id="sub-home-score-field" hidden>Home score <input id="sub-home-score" type="number" min="0"></label>
+    <label id="sub-away-score-field" hidden>Away score <input id="sub-away-score" type="number" min="0"></label>
+    <label id="sub-home-logo-field" class="full" hidden>Home team picture
+      <input id="sub-home-logo" type="file" accept="image/*">
+      <input id="sub-home-logo-url" type="url" placeholder="…or paste a picture URL" style="margin-top:6px;">
+    </label>
+    <label id="sub-away-logo-field" class="full" hidden>Away team picture
+      <input id="sub-away-logo" type="file" accept="image/*">
+      <input id="sub-away-logo-url" type="url" placeholder="…or paste a picture URL" style="margin-top:6px;">
+    </label>
+    <label id="sub-track-event-field" class="full" hidden>Event name <input id="sub-track-event" placeholder="100m Sprint, Long Jump…"></label>
+    <label id="sub-track-category-field" hidden>Track category
+      <select id="sub-track-category"><option>Men</option><option>Women</option><option>Mixed</option><option>Boys (U18)</option><option>Girls (U18)</option></select>
+    </label>
+    <label id="sub-track-status-field" hidden>Event status
+      <select id="sub-track-status"><option value="upcoming">Upcoming</option><option value="live">Live</option></select>
+    </label>
+    <label id="sub-time-field" hidden>Start time <input id="sub-time" type="time"></label>
+    <label id="sub-venue-field">Venue <input id="sub-venue"></label>
+    <label id="sub-summary-field" class="full">Summary / caption <textarea id="sub-summary"></textarea></label>
+    <label id="sub-content-field" class="full">Article content <textarea id="sub-content"></textarea></label>
+    <label id="sub-track-first-field" hidden>1st place — athlete <input id="sub-track-first"></label>
+    <label id="sub-track-first-mark-field" hidden>1st — time / distance <input id="sub-track-first-mark"></label>
+    <label id="sub-track-second-field" hidden>2nd place — athlete <input id="sub-track-second"></label>
+    <label id="sub-track-second-mark-field" hidden>2nd — time / distance <input id="sub-track-second-mark"></label>
+    <label id="sub-track-third-field" hidden>3rd place — athlete <input id="sub-track-third"></label>
+    <label id="sub-track-third-mark-field" hidden>3rd — time / distance <input id="sub-track-third-mark"></label>
+    <label id="sub-notes-field" class="full" hidden>Notes <textarea id="sub-notes"></textarea></label>
+    <label id="sub-image-field" class="full">Image <input id="sub-image" type="file" accept="image/*" multiple><small>For pictures, select multiple files. Each requires approval.</small></label>
+    <label id="sub-url-field" class="full">Or image URL <input id="sub-url" type="url"></label>
+    <button class="btn btn-primary">Submit for approval</button><p id="sub-status" class="full"></p>
+    <button id="sub-cancel-edit" type="button" class="btn btn-secondary full" hidden>Cancel edit</button>
+  </form>
+  <section id="director-score-panel" class="card director-score-panel" hidden>
+    <h2 id="director-score-title">Update event score</h2>
+    <form id="director-score-form" class="form-grid">
+      <input type="hidden" id="director-score-id">
+      <div id="director-score-match-fields" class="full" hidden>
+        <div class="form-grid"><div><label>Home score <input id="director-score-home" type="number" min="0" required></label></div><div><label>Away score <input id="director-score-away" type="number" min="0" required></label></div></div>
+      </div>
+      <div id="director-score-track-fields" class="full" hidden>
+        <div class="form-grid"><div><label>1st — time / distance <input id="director-score-first-mark"></label></div><div><label>2nd — time / distance <input id="director-score-second-mark"></label></div><div><label>3rd — time / distance <input id="director-score-third-mark"></label></div></div>
+      </div>
+      <div class="btn-row full"><button type="submit" class="btn btn-primary">Save score</button><button type="button" id="director-score-cancel" class="btn btn-secondary">Cancel</button></div>
+    </form>
+  </section>
+  <h2>My submissions and events</h2><div id="my-submissions"></div>
+</div>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="pictures/runsa%20logo.webp" alt="" onerror="this.style.display='none'">
+      RUNSA ADMIN
+    </div>
+    <div class="user-info">
+      <span id="user-email"></span>
+      <button id="logout-btn">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <a data-section="news" class="active">News & Announcements</a>
+      <a data-section="bigmatch">Next Big Match</a>
+      <a data-section="results">Match Results</a>
+      <a data-section="fixtures">Upcoming Fixtures</a>
+      <a data-section="trackfix">Track & Field — Upcoming</a>
+      <a data-section="trackres">Track & Field — Results</a>
+      <a data-section="gallery">Gallery</a>
+      <a data-section="executives">Executive Team</a>
+      <a data-section="athletes">Star Athletes</a>
+    </nav>
+
+    <main class="main">
+      <section id="director-approvals" class="card"><h2>Sport director registrations</h2><p class="section-sub">Approve a director before they can access the portal.</p><div id="director-approval-list">Loading…</div></section>
+      <section id="moderation" class="card"><h2>Pending submissions</h2><div id="pending-list"></div></section>
+
+      <!-- ── NEWS ── -->
+      <section class="section active" id="section-news">
+        <h2>News & Announcements</h2>
+        <p class="section-sub">Posts shown on the home page, the news page, and as standalone articles.</p>
+        <div class="card">
+          <h3 id="news-form-title">Add new article</h3>
+          <form id="news-form">
+            <input type="hidden" id="news-id" />
+            <div class="form-grid">
+              <div class="full"><label>Title</label><input type="text" id="news-title" required /></div>
+              <div><label>Category</label>
+                <select id="news-category" required>
+                  <option value="Football">Football</option>
+                  <option value="Basketball">Basketball</option>
+                  <option value="Volleyball">Volleyball</option>
+                  <option value="Athletics">Athletics</option>
+                  <option value="Scholarship">Scholarship</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div><label>Date (display text)</label><input type="text" id="news-date" placeholder="April 26, 2026" required /></div>
+              <div class="full"><label>Image</label>
+                <input type="file" id="news-image-file" accept="image/*" />
+                <input type="url" id="news-image-url" placeholder="…or paste an image URL" style="margin-top:6px;" />
+                <img class="img-preview" id="news-image-preview" />
+              </div>
+              <div class="full"><label>Short summary (shown on cards)</label><textarea id="news-summary" rows="2" required></textarea></div>
+              <div class="full"><label>Full content (HTML allowed: &lt;br&gt;, &lt;strong&gt;, &lt;p&gt;)</label><textarea id="news-content" rows="10" required></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Article</button>
+              <button type="button" class="btn btn-secondary" id="news-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 id="blog-preview-heading">Current blog preview</h3>
+          <a id="blog-preview-link" class="blog-preview-link" href="blog.html" target="_blank" rel="noopener noreferrer" hidden>Open blog in a new tab</a>
+          <p id="blog-preview-empty" class="empty">No articles available to preview.</p>
+          <iframe id="blog-preview-frame" class="blog-preview-frame" title="Blog article preview" sandbox hidden></iframe>
+        </div>
+        <div class="card">
+          <h3>Existing articles</h3>
+          <div class="item-list" id="news-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── NEXT BIG MATCH (singleton) ── -->
+      <section class="section" id="section-bigmatch">
+        <h2>Next Big Match</h2>
+        <p class="section-sub">Drives the countdown timer on the fixtures page. Switches to "LIVE" automatically at start time and shows "CONCLUDED" once it ends. Leave end time empty to never auto-conclude.</p>
+        <div class="card">
+          <h3>Edit Next Big Match</h3>
+          <form id="bigmatch-form">
+            <div class="form-grid">
+              <div class="full"><label>Match label (e.g. "Law vs Engineering (Finals)")</label>
+                <input type="text" id="bigmatch-label" required />
+              </div>
+              <div><label>Start date &amp; time</label>
+                <input type="datetime-local" id="bigmatch-start" required />
+              </div>
+              <div><label>End date &amp; time (optional)</label>
+                <input type="datetime-local" id="bigmatch-end" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn btn-danger" id="bigmatch-clear">Clear (remove)</button>
+            </div>
+            <p style="margin-top:14px; font-size:13px; color:var(--muted);" id="bigmatch-status">Loading current value…</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ── RESULTS ── -->
+      <section class="section" id="section-results">
+        <h2>Match Results</h2>
+        <p class="section-sub">Completed matches with final scores. Shown on the fixtures page.</p>
+        <div class="card">
+          <h3 id="results-form-title">Add result</h3>
+          <form id="results-form">
+            <input type="hidden" id="results-id" />
+            <div class="form-grid">
+              <div><label>Sport</label>
+                <select id="results-sport" required>
+                  <option>Football</option><option>Basketball</option><option>Volleyball</option>
+                  <option>Athletics</option><option>Table Tennis</option><option>Lawn Tennis</option>
+                  <option>Chess</option><option>Badminton</option><option>Other</option>
+                </select>
+              </div>
+              <div><label>Date (display)</label><input type="text" id="results-date" placeholder="April 26, 2026" required /></div>
+              <div><label>Home team</label><input type="text" id="results-home" required /></div>
+              <div><label>Away team</label><input type="text" id="results-away" required /></div>
+              <div><label>Home score</label><input type="number" id="results-home-score" min="0" required /></div>
+              <div><label>Away score</label><input type="number" id="results-away-score" min="0" required /></div>
+              <div><label>Home team logo (optional)</label>
+                <input type="file" id="results-homelogo-image-file" accept="image/*" />
+                <input type="url" id="results-homelogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
+                <img class="img-preview" id="results-homelogo-image-preview" />
+              </div>
+              <div><label>Away team logo (optional)</label>
+                <input type="file" id="results-awaylogo-image-file" accept="image/*" />
+                <input type="url" id="results-awaylogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
+                <img class="img-preview" id="results-awaylogo-image-preview" />
+              </div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="results-venue" /></div>
+              <div class="full"><label>Notes (optional, e.g. scorers)</label><textarea id="results-notes" rows="2"></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Result</button>
+              <button type="button" class="btn btn-secondary" id="results-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Recorded results</h3>
+          <div class="item-list" id="results-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── FIXTURES ── -->
+      <section class="section" id="section-fixtures">
+        <h2>Upcoming Fixtures</h2>
+        <p class="section-sub">Scheduled matches shown on the home page table and the fixtures page.</p>
+        <div class="card">
+          <h3 id="fixtures-form-title">Add fixture</h3>
+          <form id="fixtures-form">
+            <input type="hidden" id="fixtures-id" />
+            <div class="form-grid">
+              <div><label>Sport</label>
+                <select id="fixtures-sport" required>
+                  <option>Football</option><option>Male Football</option><option>Female Football</option>
+                  <option>Basketball</option><option>Male Basketball</option><option>Female Basketball</option>
+                  <option>Volleyball</option><option>Male Volleyball</option><option>Female Volleyball</option>
+                  <option>Athletics</option><option>Table Tennis</option><option>Lawn Tennis</option>
+                  <option>Chess</option><option>Badminton</option><option>Other</option>
+                </select>
+              </div>
+              <div><label>Status</label>
+                <select id="fixtures-status" required>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="live">Live</option>
+                </select>
+              </div>
+              <div class="full"><label>Matchup</label><input type="text" id="fixtures-matchup" placeholder="100 Level vs 300 Level" required /></div>
+              <div><label>Date (display text)</label><input type="text" id="fixtures-date" placeholder="25/04/2026" required /></div>
+              <div><label>Time (display text)</label><input type="text" id="fixtures-time" placeholder="2:00 PM" required /></div>
+              <div><label>Start date &amp; time (for live status)</label>
+                <input type="datetime-local" id="fixtures-startat" />
+              </div>
+              <div><label>End date &amp; time (auto-conclude + delete after 5 min)</label>
+                <input type="datetime-local" id="fixtures-endat" />
+              </div>
+              <div><label>Home team logo (optional)</label>
+                <input type="file" id="fixtures-homelogo-image-file" accept="image/*" />
+                <input type="url" id="fixtures-homelogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
+                <img class="img-preview" id="fixtures-homelogo-image-preview" />
+              </div>
+              <div><label>Away team logo (optional)</label>
+                <input type="file" id="fixtures-awaylogo-image-file" accept="image/*" />
+                <input type="url" id="fixtures-awaylogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
+                <img class="img-preview" id="fixtures-awaylogo-image-preview" />
+              </div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="fixtures-venue" placeholder="Main Stadium" /></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Fixture</button>
+              <button type="button" class="btn btn-secondary" id="fixtures-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Scheduled fixtures</h3>
+          <div class="item-list" id="fixtures-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── TRACK & FIELD UPCOMING ── -->
+      <section class="section" id="section-trackfix">
+        <h2>Track & Field — Upcoming Events</h2>
+        <p class="section-sub">Individual track and field events shown on the home page.</p>
+        <div class="card">
+          <h3 id="trackfix-form-title">Add event</h3>
+          <form id="trackfix-form">
+            <input type="hidden" id="trackfix-id" />
+            <div class="form-grid">
+              <div class="full"><label>Event name</label><input type="text" id="trackfix-event" placeholder="100m Sprint, Long Jump, 4x100m Relay…" required /></div>
+              <div><label>Category</label>
+                <select id="trackfix-category" required>
+                  <option>Men</option><option>Women</option><option>Mixed</option>
+                  <option>Boys (U18)</option><option>Girls (U18)</option>
+                </select>
+              </div>
+              <div><label>Status</label>
+                <select id="trackfix-status" required>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="live">Live</option>
+                </select>
+              </div>
+              <div><label>Date (display)</label><input type="text" id="trackfix-date" placeholder="April 30, 2026" required /></div>
+              <div><label>Time</label><input type="text" id="trackfix-time" placeholder="10:00 AM" required /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="trackfix-venue" placeholder="University Stadium" /></div>
+              <div class="full"><label>Notes (optional)</label><textarea id="trackfix-notes" rows="2" placeholder="Heats, qualifiers, etc."></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Event</button>
+              <button type="button" class="btn btn-secondary" id="trackfix-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Scheduled events</h3>
+          <div class="item-list" id="trackfix-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── TRACK & FIELD RESULTS ── -->
+      <section class="section" id="section-trackres">
+        <h2>Track & Field — Results</h2>
+        <p class="section-sub">Top finishers per event, shown on the fixtures page.</p>
+        <div class="card">
+          <h3 id="trackres-form-title">Add result</h3>
+          <form id="trackres-form">
+            <input type="hidden" id="trackres-id" />
+            <div class="form-grid">
+              <div class="full"><label>Event name</label><input type="text" id="trackres-event" placeholder="100m Sprint, Long Jump…" required /></div>
+              <div><label>Category</label>
+                <select id="trackres-category" required>
+                  <option>Men</option><option>Women</option><option>Mixed</option>
+                  <option>Boys (U18)</option><option>Girls (U18)</option>
+                </select>
+              </div>
+              <div><label>Date (display)</label><input type="text" id="trackres-date" placeholder="April 26, 2026" required /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="trackres-venue" placeholder="University Stadium" /></div>
+
+              <div><label>🥇 1st place — Athlete</label><input type="text" id="trackres-first" placeholder="Athlete name" required /></div>
+              <div><label>🥇 1st — Faculty / Time / Distance</label><input type="text" id="trackres-firstmark" placeholder="Faculty of Law · 11.42s" required /></div>
+
+              <div><label>🥈 2nd place — Athlete</label><input type="text" id="trackres-second" placeholder="Athlete name" /></div>
+              <div><label>🥈 2nd — Faculty / Time / Distance</label><input type="text" id="trackres-secondmark" placeholder="Engineering · 11.78s" /></div>
+
+              <div><label>🥉 3rd place — Athlete</label><input type="text" id="trackres-third" placeholder="Athlete name" /></div>
+              <div><label>🥉 3rd — Faculty / Time / Distance</label><input type="text" id="trackres-thirdmark" placeholder="Computing · 12.01s" /></div>
+
+              <div class="full"><label>Notes (optional)</label><textarea id="trackres-notes" rows="2" placeholder="Record broken, weather, etc."></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Result</button>
+              <button type="button" class="btn btn-secondary" id="trackres-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Recorded results</h3>
+          <div class="item-list" id="trackres-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── GALLERY ── -->
+      <section class="section" id="section-gallery">
+        <h2>Gallery</h2>
+        <p class="section-sub">Photos shown on the gallery page, filtered by category.</p>
+        <div class="card">
+          <h3 id="gallery-form-title">Add photo</h3>
+          <form id="gallery-form">
+            <input type="hidden" id="gallery-id" />
+            <div class="form-grid">
+              <div><label>Category</label>
+                <select id="gallery-category" required>
+                  <option value="football">Football</option>
+                  <option value="basketball">Basketball</option>
+                  <option value="athletics">Athletics</option>
+                  <option value="volleyball">Volleyball</option>
+                  <option value="chess">Chess</option>
+                  <option value="scrabble">Scrabble</option>
+                  <option value="badminton">Badminton</option>
+                  <option value="table-tennis">Table Tennis</option>
+                  <option value="tennis">Tennis</option>
+                </select>
+              </div>
+              <div><label>Caption (optional)</label><input type="text" id="gallery-caption" /></div>
+              <div class="full"><label>Image</label>
+                <input type="file" id="gallery-image-file" accept="image/*" multiple />
+                <small>Select multiple photos for a new gallery entry. Each photo is saved separately.</small>
+                <input type="url" id="gallery-image-url" placeholder="…or paste an image URL" style="margin-top:6px;" />
+                <img class="img-preview" id="gallery-image-preview" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Photo</button>
+              <button type="button" class="btn btn-secondary" id="gallery-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Existing photos</h3>
+          <div class="item-list" id="gallery-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── EXECUTIVES ── -->
+      <section class="section" id="section-executives">
+        <h2>Executive Team</h2>
+        <p class="section-sub">Manage the members shown in "The Team" on the home page. Current homepage members are added to this list when an administrator signs in.</p>
+        <div class="card">
+          <h3 id="executives-form-title">Add member</h3>
+          <form id="executives-form">
+            <input type="hidden" id="executives-id" />
+            <div class="form-grid">
+              <div><label>Name</label><input type="text" id="executives-name" required /></div>
+              <div><label>Role / Title</label><input type="text" id="executives-role" placeholder="Sports Director" required /></div>
+              <div><label>Display order (lower shows first)</label><input type="number" id="executives-order" value="100" required /></div>
+              <div class="full"><label>Photo</label>
+                <input type="file" id="executives-image-file" accept="image/*" />
+                <input type="url" id="executives-image-url" placeholder="…or paste an image URL" style="margin-top:6px;" />
+                <img class="img-preview" id="executives-image-preview" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Member</button>
+              <button type="button" class="btn btn-secondary" id="executives-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Team members</h3>
+          <div class="item-list" id="executives-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+      <!-- ── ATHLETES ── -->
+      <section class="section" id="section-athletes">
+        <h2>Star Athletes</h2>
+        <p class="section-sub">Manage the athletes shown in "Our Star Athletes" on the home page. Current homepage athletes are added to this list when an administrator signs in.</p>
+        <div class="card">
+          <h3 id="athletes-form-title">Add athlete</h3>
+          <form id="athletes-form">
+            <input type="hidden" id="athletes-id" />
+            <div class="form-grid">
+              <div><label>Name</label><input type="text" id="athletes-name" required /></div>
+              <div><label>Title / Achievement</label><input type="text" id="athletes-title" placeholder="Sprint MVP" required /></div>
+              <div><label>Display order (lower shows first)</label><input type="number" id="athletes-order" value="100" required /></div>
+              <div class="full"><label>Photo</label>
+                <input type="file" id="athletes-image-file" accept="image/*" />
+                <input type="url" id="athletes-image-url" placeholder="…or paste an image URL" style="margin-top:6px;" />
+                <img class="img-preview" id="athletes-image-preview" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Athlete</button>
+              <button type="button" class="btn btn-secondary" id="athletes-reset">Clear / New</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Existing athletes</h3>
+          <div class="item-list" id="athletes-list"><div class="loading">Loading…</div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { auth, db, compressImage } from './js/supabase-init.js';
+import {
+  signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "./js/auth.js";
+import {
+  collection, doc, addDoc, updateDoc, deleteDoc, getDoc, getDocs, setDoc, query, orderBy, serverTimestamp
+} from "./js/content.js";
+
+// ── DATETIME-LOCAL HELPERS ──
+// datetime-local input ⇄ millis (treats input as the user's local time)
+function dtLocalToMillis(v) {
+  if (!v) return null;
+  const t = new Date(v).getTime();
+  return isFinite(t) ? t : null;
+}
+function millisToDtLocal(ms) {
+  const n = Number(ms);
+  if (!ms || !isFinite(n)) return '';
+  const d = new Date(n);
+  const pad = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+const $ = (id) => document.getElementById(id);
+const toast = (msg, type='success') => {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast ' + type;
+  t.style.display = 'block';
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => { t.style.display = 'none'; }, 3500);
+};
+
+// ── AUTH ──
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('login-error'); err.style.display = 'none';
+  try {
+    await signInWithEmailAndPassword(auth, $('login-email').value, $('login-password').value);
+  } catch (ex) {
+    err.textContent = (ex.code === 'auth/invalid-credential' || ex.code === 'auth/wrong-password' || ex.code === 'auth/user-not-found')
+      ? 'Email or password is incorrect.'
+      : (ex.message || 'Sign-in failed.');
+    err.style.display = 'block';
+  }
+});
+$('logout-btn').addEventListener('click', () => signOut(auth));
+
+const showError=message=>{$('login-error').textContent=message;$('login-error').style.display='block';};
+$('show-register').onclick=()=>{$('login-form').style.display='none';$('register-form').style.display='grid';};
+$('back-login').onclick=()=>{$('register-form').style.display='none';$('login-form').style.display='grid';};
+$('register-form').onsubmit=async e=>{
+ e.preventDefault();const {error}=await auth.signUp({email:$('reg-email').value,password:$('reg-password').value,options:{data:{full_name:$('reg-name').value,department:$('reg-dept').value}}});
+ if(error)return showError(error.message);showError('Registration submitted. You can access the portal after an administrator approves your account.');$('back-login').click();
+};
+$('director-logout').onclick=()=>signOut(auth);
+let directorUserId=null;
+let directorEditRecord=null;
+let directorScoreRecord=null;
+const directorForm=$('submission-form');
+const setDirectorStatus=(message,type='info')=>{
+ const status=$('sub-status');
+ status.textContent=message;
+ status.className='full'+(message?' director-message-'+type:'');
+};
+const directorText=value=>{
+ const decoder=document.createElement('textarea');
+ decoder.innerHTML=String(value||'');
+ return decoder.value;
+};
+const updateDirectorFields=()=>{
+ const kind=$('sub-kind').value;
+ const isGallery=kind==='gallery';
+ const isFixture=kind==='fixtures';
+ const isResult=kind==='results';
+ const isTrack=kind==='track_fixtures'||kind==='track_results';
+ const isTrackEvent=kind==='track_fixtures';
+ const isTrackResult=kind==='track_results';
+ const isImage=kind==='news'||isFixture||isGallery;
+ const reservesSlot=isFixture||isTrackEvent;
+ const show=(id,visible)=>$(id).hidden=!visible;
+ show('sub-title-field',kind==='news'||isFixture||isGallery);
+ $('sub-title').required=kind==='news'||isFixture||isGallery;
+ show('sub-category-field',!isGallery&&!isTrack);
+ $('sub-category').required=!isGallery&&!isTrack;
+ show('sub-gallery-category-field',isGallery);
+ show('sub-date-field',kind!=='gallery');
+ $('sub-date').required=isFixture||isResult||isTrack;
+ show('sub-home-field',isFixture||isResult);
+ show('sub-away-field',isFixture||isResult);
+ $('sub-home').required=isFixture||isResult;
+ $('sub-away').required=isFixture||isResult;
+ show('sub-home-score-field',isResult);
+ show('sub-away-score-field',isResult);
+ $('sub-home-score').required=isResult;
+ $('sub-away-score').required=isResult;
+ show('sub-home-logo-field',isFixture);
+ show('sub-away-logo-field',isFixture);
+ show('sub-track-event-field',isTrack);
+ $('sub-track-event').required=isTrack;
+ show('sub-track-category-field',isTrack);
+ show('sub-track-status-field',isTrackEvent);
+ show('sub-time-field',reservesSlot);
+ $('sub-time').required=reservesSlot;
+ show('sub-venue-field',isFixture||isResult||isTrack);
+ $('sub-venue').required=reservesSlot;
+ show('sub-summary-field',kind==='news'||isFixture||isGallery);
+ show('sub-content-field',kind==='news');
+ show('sub-image-field',isImage);
+ show('sub-url-field',isImage);
+ show('sub-notes-field',isResult||isTrack);
+ ['first','first-mark','second','second-mark','third','third-mark'].forEach(key=>{
+  show('sub-track-'+key+'-field',isTrackResult);
+ });
+ ['sub-track-first','sub-track-first-mark'].forEach(id=>$(id).required=isTrackResult);
+};
+$('sub-kind').addEventListener('change',updateDirectorFields);
+updateDirectorFields();
+async function loadDirectorApprovals(){
+ const list=$('director-approval-list');list.replaceChildren();
+ const {data,error}=await db.from('profiles').select('id,email,full_name,department').eq('role','director').eq('approval_status','pending').order('full_name');
+ if(error){list.textContent='Could not load director registrations: '+error.message;return;}
+ if(!data.length){list.textContent='No director registrations are awaiting approval.';return;}
+ for(const profile of data){
+  const row=document.createElement('div');row.className='director-submission';
+  const info=document.createElement('div');info.className='director-submission-meta';
+  const name=document.createElement('strong');name.textContent=profile.full_name||'Director registration';
+  const department=document.createElement('span');department.textContent=[profile.email,profile.department].filter(Boolean).join(' · ')||'No contact details provided';
+  info.append(name,department);
+  const actions=document.createElement('div');actions.className='director-submission-actions';
+  for(const [label,approvalStatus,className] of [['Approve','approved','btn-primary'],['Reject','rejected','btn-danger']]){
+   const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
+   button.addEventListener('click',async()=>{
+    button.disabled=true;
+    const {error:updateError}=await db.from('profiles').update({approval_status:approvalStatus}).eq('id',profile.id).eq('role','director').eq('approval_status','pending').select('id').single();
+    if(updateError){button.disabled=false;toast('Could not '+label.toLowerCase()+' director: '+updateError.message,'error');return;}
+    toast('Director '+approvalStatus);await loadDirectorApprovals();
+   });
+   actions.append(button);
+  }
+  row.append(info,actions);list.append(row);
+ }
+}
+async function pendingList(){
+ const {data,error}=await db.from('content').select('*').eq('status','pending').order('created_at',{ascending:false});
+ const list=$('pending-list');list.replaceChildren();
+ if(error){const message=document.createElement('p');message.className='moderation-empty';message.textContent='Could not load pending submissions: '+error.message;list.append(message);return;}
+ if(!data.length){const empty=document.createElement('p');empty.className='moderation-empty';empty.textContent='You’re all caught up — no submissions are waiting for approval.';list.append(empty);return;}
+ for(const item of data){
+  const submission=item.data||{};
+  const card=document.createElement('article');card.className='pending-card';
+  const head=document.createElement('div');head.className='pending-card-head';
+  const heading=document.createElement('h3');
+  heading.textContent=directorText(submission.title||submission.event||submission.matchup||((submission.home||submission.homeTeam||'')+' vs '+(submission.away||submission.awayTeam||''))||'Untitled submission');
+  const kind=document.createElement('span');kind.className='pending-kind';kind.textContent=item.kind.replaceAll('_',' ');
+  head.append(heading,kind);card.append(head);
+
+  const fields=document.createElement('div');fields.className='pending-fields';
+  const values=[
+   ['Sport',submission.sport||submission.category],
+   ['Date',submission.date],
+   ['Start time',submission.time],
+   ['Venue',submission.venue],
+   ['Matchup',submission.matchup],
+   ['Home team',submission.homeTeam||submission.home],
+   ['Away team',submission.awayTeam||submission.away],
+   ['Score',submission.homeScore!==undefined||submission.awayScore!==undefined?`${submission.homeScore??'—'} : ${submission.awayScore??'—'}`:''],
+   ['Event',submission.event],
+   ['Category',submission.category&&submission.category!==submission.sport?submission.category:''],
+   ['Summary',submission.summary||submission.caption],
+   ['1st place',submission.first?`${submission.first}${submission.firstMark?' · '+submission.firstMark:''}`:''],
+   ['2nd place',submission.second?`${submission.second}${submission.secondMark?' · '+submission.secondMark:''}`:''],
+   ['3rd place',submission.third?`${submission.third}${submission.thirdMark?' · '+submission.thirdMark:''}`:''],
+   ['Article content',submission.content],
+   ['Notes',submission.notes],
+  ];
+  const seen=new Set();
+  for(const [label,value] of values){
+   if(value===undefined||value===null||String(value).trim()===''||seen.has(label))continue;
+   seen.add(label);
+   const field=document.createElement('div');field.className='pending-field'+(['Summary','Article content','Notes'].includes(label)?' full':'');
+   const name=document.createElement('span');name.textContent=label;
+   const text=document.createElement('strong');const readable=directorText(value);
+   text.textContent=readable.length>500?readable.slice(0,497)+'…':readable;
+   field.append(name,text);fields.append(field);
+  }
+  if(fields.childElementCount)card.append(fields);
+
+  const images=document.createElement('div');images.className='pending-images';
+  for(const [label,source] of [['Image',submission.image],['Home team image',submission.homeLogo],['Away team image',submission.awayLogo]]){
+   if(!source)continue;
+   const figure=document.createElement('figure');figure.className='pending-image';
+   const caption=document.createElement('figcaption');caption.textContent=label;
+   const image=document.createElement('img');image.src=source;image.alt=label;image.loading='lazy';
+   image.addEventListener('error',()=>{figure.remove();});
+   figure.append(caption,image);images.append(figure);
+  }
+  if(images.childElementCount)card.append(images);
+
+  const actions=document.createElement('div');actions.className='pending-actions';
+  for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
+   const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
+   button.addEventListener('click',async()=>{
+    actions.querySelectorAll('button').forEach(action=>action.disabled=true);
+    const {error:updateError}=await db.from('content').update({status}).eq('id',item.id);
+    if(updateError){actions.querySelectorAll('button').forEach(action=>action.disabled=false);toast('Could not '+label.toLowerCase()+' submission: '+updateError.message,'error');return;}
+    toast(label==='Approve'?'Submission approved':'Submission rejected');
+    await pendingList();loadAll();
+   });
+   actions.append(button);
+  }
+  card.append(actions);list.append(card);
+ }
+}
+const currentPeopleDefaults={
+ executives:[
+  {id:'legacy-exec-kehinde-ojo',name:'Kehinde Ojo',role:'Sport Director',order:1,image:'pictures/MTN.webp'},
+  {id:'legacy-exec-faustina-owolabi-adum',name:'Owolabi-Adum Faustina',role:'Female Football Captain',order:2,image:'pictures/IMG_7610.webp'},
+  {id:'legacy-exec-fajumo-oluwatobi',name:'Fajumo Oluwatobi',role:'Basketball Captain',order:3,image:'pictures/download%20%284%29.webp'},
+  {id:'legacy-exec-abioye-erioluwa',name:'Abioye Erioluwa',role:'Athletics Captain',order:4,image:'pictures/bf49a762-fc46-4bab-90ac-54f780224fe9.webp'},
+  {id:'legacy-exec-julius-adekunle',name:'Julius Adekunle',role:'Volleyball Captain',order:5,image:'pictures/Villejuif%20vs%20Charenton%20%28%C3%89lite%29_3-2%20Villejuif_%28Petit%20test%20photo%20avec%20mon%20nouveau%20filtre%29.webp'}
+ ],
+ athletes:[
+  {id:'legacy-athlete-kehinde-ojo',name:'Kehinde Ojo',title:'Sprint MVP',order:1,image:'pictures/MTN.webp'},
+  {id:'legacy-athlete-abioye-erioluwa',name:'Abioye Erioluwa',title:'Athletics Captain',order:2,image:'pictures/bf49a762-fc46-4bab-90ac-54f780224fe9.webp'},
+  {id:'legacy-athlete-faustina-owolabi-adum',name:'Owolabi-Adum Faustina',title:'Female Football MVP',order:3,image:'pictures/IMG_7610.webp'}
+ ]
+};
+async function ensureCurrentPeopleSeeded(){
+ const marker=await getDoc(doc(db,'meta','people-sections-managed'));
+ if(marker.exists())return;
+ for(const [kind,defaults] of Object.entries(currentPeopleDefaults)){
+  const existing=await fetchCollection(kind);
+  const names=new Set(existing.map(item=>String(item.name||'').trim().toLowerCase()));
+  for(const person of defaults){
+   if(names.has(person.name.toLowerCase()))continue;
+   const {id,...data}=person;
+   const {error}=await db.from('content').upsert({
+    id,kind,data:{...data,createdAt:serverTimestamp()}
+   },{onConflict:'id',ignoreDuplicates:true});
+   if(error)throw error;
+   names.add(person.name.toLowerCase());
+  }
+ }
+ const {error}=await db.from('content').upsert({
+  id:'people-sections-managed',kind:'meta',data:{peopleSectionsManaged:'true'}
+ },{onConflict:'id',ignoreDuplicates:true});
+ if(error)throw error;
+}
+function resetDirectorEdit(){
+ directorEditRecord=null;
+ $('sub-kind').disabled=false;
+ $('sub-cancel-edit').hidden=true;
+ directorForm.querySelector('button[type="submit"]').textContent='Submit for approval';
+ directorForm.reset();
+ updateDirectorFields();
+}
+async function mySubmissions(){
+ const el=$('my-submissions');el.replaceChildren();
+ if(!directorUserId){el.textContent='Sign in again to view your submissions.';return;}
+ const {data,error}=await db.from('content').select('id,kind,data,status,created_at').eq('author_id',directorUserId).order('created_at',{ascending:false});
+ if(error){el.textContent='Could not load submissions: '+error.message;return;}
+ if(!data.length){el.textContent='You have not submitted anything yet.';return;}
+ for(const item of data){
+  const row=document.createElement('article');row.className='director-submission';
+  const meta=document.createElement('div');meta.className='director-submission-meta';
+  const title=document.createElement('strong');
+  title.textContent=directorText(item.data.title||item.data.event||item.data.matchup||((item.data.home||item.data.homeTeam||'')+' vs '+(item.data.away||item.data.awayTeam||''))||'Submission');
+  const detail=document.createElement('span');
+  detail.textContent=(item.kind.replaceAll('_',' ')+' · '+(item.data.sport||item.data.category||'')+' · '+(item.data.date||'')).replace(/ · $/,'');
+  const status=document.createElement('span');status.className='director-status '+item.status;status.textContent=item.status;
+  meta.append(title,detail,status);
+  const actions=document.createElement('div');actions.className='director-submission-actions';
+  if(item.status==='pending'){
+   const edit=document.createElement('button');edit.type='button';edit.className='btn btn-primary';edit.textContent='Edit';edit.addEventListener('click',()=>editDirectorSubmission(item));
+   const remove=document.createElement('button');remove.type='button';remove.className='btn btn-danger';remove.textContent='Delete';remove.addEventListener('click',()=>deleteDirectorSubmission(item));
+   actions.append(edit,remove);
+  }else if(item.status==='published'&&['fixtures','results','track_results'].includes(item.kind)){
+   const score=document.createElement('button');score.type='button';score.className='btn btn-secondary';score.textContent='Update score';score.addEventListener('click',()=>openDirectorScore(item));actions.append(score);
+  }
+  row.append(meta,actions);el.append(row);
+ }
+}
+function editDirectorSubmission(item){
+ directorEditRecord=item;
+ $('sub-kind').value=item.kind;$('sub-kind').disabled=true;updateDirectorFields();
+ const data=item.data;
+ $('sub-title').value=directorText(data.title);
+ $('sub-category').value=directorText(data.sport||data.category);
+ $('sub-gallery-category').value=data.category||'football';
+ $('sub-date').value=(data.date||'').slice(0,10);
+ $('sub-home').value=directorText(data.homeTeam||data.home);
+ $('sub-away').value=directorText(data.awayTeam||data.away);
+ $('sub-home-score').value=data.homeScore??'';
+ $('sub-away-score').value=data.awayScore??'';
+ $('sub-home-logo-url').value='';$('sub-away-logo-url').value='';
+ $('sub-venue').value=directorText(data.venue);
+ $('sub-summary').value=directorText(data.summary||data.caption);
+ $('sub-content').value=directorText(data.content);
+ $('sub-track-event').value=directorText(data.event);
+ $('sub-track-category').value=data.category||'Men';
+ $('sub-track-status').value=data.status||'upcoming';
+ $('sub-time').value=normalizeDirectorTime(data.time);
+ $('sub-track-first').value=directorText(data.first);
+ $('sub-track-first-mark').value=directorText(data.firstMark);
+ $('sub-track-second').value=directorText(data.second);
+ $('sub-track-second-mark').value=directorText(data.secondMark);
+ $('sub-track-third').value=directorText(data.third);
+ $('sub-track-third-mark').value=directorText(data.thirdMark);
+ $('sub-notes').value=directorText(data.notes);
+ $('sub-url').value='';
+ setDirectorStatus('Editing your pending submission.');
+ $('sub-cancel-edit').hidden=false;
+ directorForm.querySelector('button[type="submit"]').textContent='Save changes';
+ directorForm.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function normalizeDirectorTime(value){
+ const time=String(value||'').trim();
+ if(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return time;
+ const match=time.match(/^(\d{1,2}):([0-5]\d)\s*(AM|PM)$/i);
+ if(!match)return '';
+ let hour=Number(match[1])%12;
+ if(match[3].toUpperCase()==='PM')hour+=12;
+ return String(hour).padStart(2,'0')+':'+match[2];
+}
+async function deleteDirectorSubmission(item){
+ if(!confirm('Delete this pending submission? This cannot be undone.'))return;
+ const {error}=await db.from('content').delete().eq('id',item.id).eq('author_id',directorUserId).eq('status','pending').select('id').single();
+ if(error){toast('Could not delete submission: '+error.message,'error');return;}
+ if(directorEditRecord?.id===item.id)resetDirectorEdit();
+ toast('Pending submission deleted');await mySubmissions();
+}
+function openDirectorScore(item){
+ directorScoreRecord=item;
+ $('director-score-id').value=item.id;
+ const track=item.kind==='track_results';
+ $('director-score-match-fields').hidden=track;
+ $('director-score-track-fields').hidden=!track;
+ $('director-score-home').value=item.data.homeScore??'';
+ $('director-score-away').value=item.data.awayScore??'';
+ $('director-score-first-mark').value=directorText(item.data.firstMark);
+ $('director-score-second-mark').value=directorText(item.data.secondMark);
+ $('director-score-third-mark').value=directorText(item.data.thirdMark);
+ $('director-score-title').textContent='Update score: '+directorText(item.data.title||item.data.event||item.data.matchup||'Event');
+ $('director-score-panel').hidden=false;
+ $('director-score-form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('director-score-cancel').addEventListener('click',()=>{$('director-score-panel').hidden=true;directorScoreRecord=null;});
+$('director-score-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!directorScoreRecord)return;
+ const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;
+ try{
+  const data={...directorScoreRecord.data};
+  if(directorScoreRecord.kind==='track_results'){
+   data.firstMark=$('director-score-first-mark').value.trim();
+   data.secondMark=$('director-score-second-mark').value.trim();
+   data.thirdMark=$('director-score-third-mark').value.trim();
+   if(!data.firstMark&&!data.secondMark&&!data.thirdMark)throw Error('Enter at least one time or distance.');
+  }else{
+   data.homeScore=$('director-score-home').value;
+   data.awayScore=$('director-score-away').value;
+  }
+  const {error}=await db.from('content').update({data}).eq('id',directorScoreRecord.id).eq('author_id',directorUserId).eq('status','published').select('id').single();
+  if(error)throw error;
+  $('director-score-panel').hidden=true;directorScoreRecord=null;toast('Score updated');await mySubmissions();
+ }catch(ex){toast('Could not update score: '+ex.message,'error');}
+ finally{submit.disabled=false;}
+});
+$('submission-form').onsubmit=async e=>{
+ e.preventDefault();const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit.disabled)return;submit.disabled=true;
+ const kind=$('sub-kind').value;const val=id=>$(id).value.trim();const files=Array.from($('sub-image').files);
+ try{
+  if(kind!=='gallery'&&files.length>1)throw Error('Select one image for this submission.');
+  if(directorEditRecord&&kind==='gallery'&&files.length>1)throw Error('Select only one image when editing.');
+  const existing=directorEditRecord?.data||{};
+  const image=files[0]?await compressImage(files[0]):val('sub-url')||existing.image||'';
+  if((kind==='news'||kind==='gallery')&&!image)throw Error('Please add an image.');
+  if(image&&!image.startsWith('https://')&&!image.startsWith('data:image/webp;base64,'))throw Error('Use an HTTPS image URL or upload a picture.');
+  const category=kind==='gallery'?$('sub-gallery-category').value:kind.startsWith('track_')?$('sub-track-category').value:val('sub-category');
+  const validateSlot=()=>{
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(val('sub-date'))||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val('sub-time'))||!val('sub-venue'))throw Error('Choose a date, start time, and venue for this event.');
+  };
+  const getTeamPicture=async(fileId,urlId,existingValue='')=>{
+   const file=$(fileId).files[0];const picture=file?await compressImage(file):val(urlId)||existingValue||'';
+   if(picture&&!picture.startsWith('https://')&&!picture.startsWith('data:image/webp;base64,'))throw Error('Use an HTTPS team picture URL or upload a picture.');
+   return picture;
+  };
+  const createdAt=existing.createdAt||serverTimestamp();
+  let data;
+  if(kind==='news')data={title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),content:val('sub-content'),image,createdAt};
+  else if(kind==='fixtures'){
+   const homeTeam=val('sub-home'),awayTeam=val('sub-away');
+   if(!homeTeam||!awayTeam||!val('sub-date'))throw Error('Enter both teams and a date.');
+   validateSlot();
+   data={...existing,title:val('sub-title'),category,sport:category,date:val('sub-date'),summary:val('sub-summary'),image,homeTeam,awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),venue:val('sub-venue'),matchup:homeTeam+' vs '+awayTeam,caption:val('sub-summary'),status:existing.status||'upcoming',createdAt};
+  }else if(kind==='gallery')data={...existing,title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),caption:val('sub-summary'),image,createdAt};
+  else if(kind==='results'){
+   if(!val('sub-home')||!val('sub-away')||!val('sub-date'))throw Error('Enter both teams and a date.');
+   data={...existing,sport:category,date:val('sub-date'),home:val('sub-home'),away:val('sub-away'),homeScore:$('sub-home-score').value,awayScore:$('sub-away-score').value,venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
+  }else if(kind==='track_fixtures'){
+   validateSlot();
+   data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,status:$('sub-track-status').value,date:val('sub-date'),time:val('sub-time'),venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
+  }
+  else if(kind==='track_results'){
+   if(!val('sub-track-first')||!val('sub-track-first-mark'))throw Error('Enter at least the first-place athlete and their time or distance.');
+   data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,date:val('sub-date'),venue:val('sub-venue'),first:val('sub-track-first'),firstMark:val('sub-track-first-mark'),second:val('sub-track-second'),secondMark:val('sub-track-second-mark'),third:val('sub-track-third'),thirdMark:val('sub-track-third-mark'),notes:val('sub-notes'),createdAt};
+  }
+  if(kind==='gallery'&&files.length>1&&!directorEditRecord){
+   let done=0;
+   try{for(const file of files){setDirectorStatus('Converting and submitting '+(done+1)+' of '+files.length);const batchImage=await compressImage(file);const {error}=await db.from('content').insert({kind,data:{...data,image:batchImage}});if(error)throw error;done++;}}
+   catch(ex){throw Error(done+' of '+files.length+' submitted. '+ex.message+' Remove already submitted files before retrying.');}
+  }else if(directorEditRecord){
+   const {error}=await db.from('content').update({data}).eq('id',directorEditRecord.id).eq('author_id',directorUserId).eq('status','pending').select('id').single();
+   if(error)throw error;
+   resetDirectorEdit();setDirectorStatus('Changes saved. Your submission is still awaiting approval.','success');
+  }else{
+   const {error}=await db.from('content').insert({kind,data});if(error)throw error;
+   directorForm.reset();updateDirectorFields();setDirectorStatus('Submitted for approval.','success');
+  }
+  await mySubmissions();
+ }catch(ex){setDirectorStatus(ex.code==='23505'||ex.message?.includes('content_unique_event_slot')?'That date, start time, and venue are already reserved. Choose another slot.':ex.message,'error');}
+ finally{submit.disabled=false;}
+};
+$('sub-cancel-edit').addEventListener('click',()=>{resetDirectorEdit();setDirectorStatus('Edit cancelled.');});
+onAuthStateChanged(auth,async user=>{
+ directorUserId=user?.id||null;
+ $('app').style.display='none';$('director-panel').style.display='none';
+ if(!user){$('login-screen').style.display='flex';return;}
+ const {data:profile,error}=await db.from('profiles').select('role,approval_status,full_name').eq('id',user.id).single();
+ if(error||!profile){await signOut(auth);showError('Could not load profile. Apply setup.sql and director-portal-migration.sql.');return;}
+ if(profile.role!=='admin'&&profile.approval_status!=='approved'){
+  await signOut(auth);
+  showError(profile.approval_status==='rejected'?'Your registration was not approved. Contact the sports administrator.':'Your registration is awaiting administrator approval.');
+  return;
+ }
+ $('login-screen').style.display='none';
+ if(profile.role==='admin'){
+  $('app').style.display='block';$('user-email').textContent=user.email;
+  try{await ensureCurrentPeopleSeeded();}catch(ex){toast('Could not load the current team and athletes: '+ex.message,'error');}
+  loadDirectorApprovals();pendingList();loadAll();
+ }
+ else{$('director-display-name').textContent=profile.full_name||user.user_metadata?.full_name||user.email||'Sport Director';$('director-panel').style.display='block';updateDirectorFields();mySubmissions();}
+});
+
+// ── SECTION SWITCHING ──
+document.querySelectorAll('.sidebar a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    $('section-' + a.dataset.section).classList.add('active');
+  });
+});
+
+// ── IMAGE PREVIEW + COMPRESSION HELPERS ──
+function bindImageInput(prefix) {
+  const fileEl = $(prefix + '-image-file');
+  const urlEl = $(prefix + '-image-url');
+  const prevEl = $(prefix + '-image-preview');
+  fileEl.addEventListener('change', async () => {
+    if (!fileEl.files[0]) return;
+    try {
+      const selected=fileEl.files[0];
+      const dataUrl = await compressImage(selected);
+      if(fileEl.files[0]!==selected)return;
+      prevEl.src = dataUrl; prevEl.style.display = 'block';
+      fileEl.dataset.dataUrl = dataUrl;
+      urlEl.value = '';
+    } catch { toast('Could not read image', 'error'); }
+  });
+  urlEl.addEventListener('input', () => {
+    if (urlEl.value) {
+      prevEl.src = urlEl.value; prevEl.style.display = 'block';
+      fileEl.dataset.dataUrl = '';
+    }
+  });
+}
+async function getImageValue(prefix, existing='') {
+  const fileEl = $(prefix + '-image-file');
+  const urlEl = $(prefix + '-image-url');
+  if (urlEl.value.trim()) return urlEl.value.trim();
+  if (fileEl.files[0]) return await compressImage(fileEl.files[0]);
+  if (fileEl.dataset.dataUrl) return fileEl.dataset.dataUrl;
+  return existing;
+}
+function resetImageInput(prefix) {
+  $(prefix + '-image-file').value = '';
+  $(prefix + '-image-file').dataset.dataUrl = '';
+  $(prefix + '-image-url').value = '';
+  const p = $(prefix + '-image-preview'); p.src=''; p.style.display='none';
+}
+
+// ── GENERIC CRUD HELPERS ──
+async function fetchCollection(name, orderField='createdAt', dir='desc') {
+  try {
+    const q = query(collection(db, name), orderBy(orderField, dir));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    // fallback if orderField not set on docs
+    const snap = await getDocs(collection(db, name));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+}
+async function deleteItem(name, id, refresh) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  try { await deleteDoc(doc(db, name, id)); toast('Deleted'); refresh(); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+// ── NEWS ──
+bindImageInput('news');
+const newsForm = $('news-form');
+newsForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('news-id').value;
+    const existing = newsForm.dataset.existingImage || '';
+    const data = {
+      title: $('news-title').value.trim(),
+      category: $('news-category').value,
+      date: $('news-date').value.trim(),
+      summary: $('news-summary').value.trim(),
+      content: $('news-content').value,
+      image: await getImageValue('news', existing),
+    };
+    if (!data.image) { toast('Please add an image or image URL', 'error'); return; }
+    if (id) {
+      await updateDoc(doc(db, 'news', id), data);
+      toast('Article updated');
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, 'news'), data);
+      toast('Article published');
+    }
+    resetNewsForm(); renderNews();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('news-reset').addEventListener('click', resetNewsForm);
+function resetNewsForm() {
+  newsForm.reset(); $('news-id').value=''; resetImageInput('news');
+  newsForm.dataset.existingImage='';
+  $('news-form-title').textContent = 'Add new article';
+}
+async function renderNews() {
+  const items = await fetchCollection('news');
+  const list = $('news-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No articles yet.</div>';
+  if (items.length) showBlogPreview(items[0]);
+  else clearBlogPreview();
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.image||''}" onerror="this.style.opacity=.3">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.title)}</h4>
+        <p>${escapeHtml(it.category)} · ${escapeHtml(it.date||'')}</p>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-preview>Preview</button>
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-preview]').addEventListener('click', () => showBlogPreview(it));
+    row.querySelector('[data-edit]').addEventListener('click', () => editNews(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('news', it.id, renderNews));
+  });
+}
+function showBlogPreview(it) {
+  const url = new URL('blog.html', window.location.href);
+  url.searchParams.set('fid', it.id);
+  $('blog-preview-heading').textContent = `Blog preview: ${it.title || 'Untitled article'}`;
+  $('blog-preview-link').href = url.href;
+  $('blog-preview-link').hidden = false;
+  $('blog-preview-empty').hidden = true;
+  $('blog-preview-frame').srcdoc = `<!doctype html>
+    <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      *{box-sizing:border-box}body{margin:0;background:#f9f9f9;color:#002147;font:16px/1.8 Arial,sans-serif}
+      .hero{position:relative;min-height:320px;display:flex;align-items:flex-end;overflow:hidden;background:#002147;color:white}
+      .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+      .hero-content{position:relative;width:100%;padding:36px 8%;background:linear-gradient(transparent,rgba(0,33,71,.9))}
+      .category{display:inline-block;padding:4px 12px;background:#c9a84c;color:#002147;font-weight:bold;text-transform:uppercase}
+      h1{font-size:clamp(28px,5vw,56px);line-height:1;margin:18px 0}
+      article{max-width:800px;margin:40px auto;padding:0 20px;color:#333;font-size:18px}
+      @media(max-width:600px){.hero{min-height:240px}.hero-content{padding:24px 20px}}
+    </style></head><body>
+      <header class="hero"><img src="${escapeHtml(it.image || '')}" alt="">
+        <div class="hero-content"><span class="category">${escapeHtml(it.category || '')}</span>
+          <h1>${escapeHtml(it.title || '')}</h1><p>${escapeHtml(it.date || '')}</p>
+        </div>
+      </header><article>${it.content || ''}</article>
+    </body></html>`;
+  $('blog-preview-frame').hidden = false;
+}
+function clearBlogPreview() {
+  $('blog-preview-heading').textContent = 'Current blog preview';
+  $('blog-preview-link').hidden = true;
+  $('blog-preview-link').removeAttribute('href');
+  $('blog-preview-frame').hidden = true;
+  $('blog-preview-frame').removeAttribute('src');
+  $('blog-preview-empty').hidden = false;
+}
+function editNews(it) {
+  showBlogPreview(it);
+  $('news-id').value = it.id;
+  $('news-title').value = it.title || '';
+  $('news-category').value = it.category || 'Football';
+  $('news-date').value = it.date || '';
+  $('news-summary').value = it.summary || '';
+  $('news-content').value = it.content || '';
+  newsForm.dataset.existingImage = it.image || '';
+  if (it.image) { const p=$('news-image-preview'); p.src=it.image; p.style.display='block'; }
+  $('news-form-title').textContent = 'Edit article';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── RESULTS ──
+bindImageInput('results-homelogo');
+bindImageInput('results-awaylogo');
+const resultsForm = $('results-form');
+resultsForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('results-id').value;
+    const data = {
+      sport: $('results-sport').value,
+      date: $('results-date').value.trim(),
+      home: $('results-home').value.trim(),
+      away: $('results-away').value.trim(),
+      homeScore: Number($('results-home-score').value),
+      awayScore: Number($('results-away-score').value),
+      homeLogo: await getImageValue('results-homelogo', resultsForm.dataset.existingHomeLogo || ''),
+      awayLogo: await getImageValue('results-awaylogo', resultsForm.dataset.existingAwayLogo || ''),
+      venue: $('results-venue').value.trim(),
+      notes: $('results-notes').value.trim(),
+    };
+    if (id) { await updateDoc(doc(db, 'results', id), data); toast('Result updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'results'), data); toast('Result saved'); }
+    resetResultsForm(); renderResults();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('results-reset').addEventListener('click', resetResultsForm);
+function resetResultsForm() {
+  resultsForm.reset(); $('results-id').value='';
+  resetImageInput('results-homelogo'); resetImageInput('results-awaylogo');
+  resultsForm.dataset.existingHomeLogo=''; resultsForm.dataset.existingAwayLogo='';
+  $('results-form-title').textContent='Add result';
+}
+async function renderResults() {
+  const items = await fetchCollection('results');
+  const list = $('results-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No results yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.homeLogo||''}" onerror="this.style.opacity=.2" style="${it.homeLogo?'':'visibility:hidden'}">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.home)} ${it.homeScore} — ${it.awayScore} ${escapeHtml(it.away)}</h4>
+        <p>${escapeHtml(it.sport)} · ${escapeHtml(it.date||'')}${it.venue?' · '+escapeHtml(it.venue):''}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editResult(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('results', it.id, renderResults));
+  });
+}
+function editResult(it) {
+  $('results-id').value = it.id;
+  $('results-sport').value = it.sport || 'Football';
+  $('results-date').value = it.date || '';
+  $('results-home').value = it.home || '';
+  $('results-away').value = it.away || '';
+  $('results-home-score').value = it.homeScore ?? 0;
+  $('results-away-score').value = it.awayScore ?? 0;
+  $('results-venue').value = it.venue || '';
+  $('results-notes').value = it.notes || '';
+  resultsForm.dataset.existingHomeLogo = it.homeLogo || '';
+  resultsForm.dataset.existingAwayLogo = it.awayLogo || '';
+  if (it.homeLogo) { const p=$('results-homelogo-image-preview'); p.src=it.homeLogo; p.style.display='block'; }
+  if (it.awayLogo) { const p=$('results-awaylogo-image-preview'); p.src=it.awayLogo; p.style.display='block'; }
+  $('results-form-title').textContent = 'Edit result';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── FIXTURES ──
+bindImageInput('fixtures-homelogo');
+bindImageInput('fixtures-awaylogo');
+const fixturesForm = $('fixtures-form');
+fixturesForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('fixtures-id').value;
+    const startMs = dtLocalToMillis($('fixtures-startat').value);
+    const endMs = dtLocalToMillis($('fixtures-endat').value);
+    if (startMs && endMs && endMs <= startMs) {
+      toast('End time must be after start time', 'error'); return;
+    }
+    const data = {
+      sport: $('fixtures-sport').value,
+      status: $('fixtures-status').value,
+      matchup: $('fixtures-matchup').value.trim(),
+      date: $('fixtures-date').value.trim(),
+      time: $('fixtures-time').value.trim(),
+      venue: $('fixtures-venue').value.trim(),
+      startAt: startMs ?? null,
+      endAt: endMs ?? null,
+      homeLogo: await getImageValue('fixtures-homelogo', fixturesForm.dataset.existingHomeLogo || ''),
+      awayLogo: await getImageValue('fixtures-awaylogo', fixturesForm.dataset.existingAwayLogo || ''),
+    };
+    if (id) { await updateDoc(doc(db, 'fixtures', id), data); toast('Fixture updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'fixtures'), data); toast('Fixture added'); }
+    resetFixturesForm(); renderFixtures();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('fixtures-reset').addEventListener('click', resetFixturesForm);
+function resetFixturesForm() {
+  fixturesForm.reset(); $('fixtures-id').value=''; $('fixtures-status').value='upcoming';
+  resetImageInput('fixtures-homelogo'); resetImageInput('fixtures-awaylogo');
+  fixturesForm.dataset.existingHomeLogo=''; fixturesForm.dataset.existingAwayLogo='';
+  $('fixtures-startat').value=''; $('fixtures-endat').value='';
+  $('fixtures-form-title').textContent='Add fixture';
+}
+async function renderFixtures() {
+  const items = await fetchCollection('fixtures');
+  const list = $('fixtures-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No fixtures yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.homeLogo||''}" onerror="this.style.opacity=.2" style="${it.homeLogo?'':'visibility:hidden'}">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.matchup)}</h4>
+        <p>${escapeHtml(it.sport)} · ${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')} · <strong style="text-transform:uppercase">${escapeHtml(it.status||'')}</strong></p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editFixture(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('fixtures', it.id, renderFixtures));
+  });
+}
+function editFixture(it) {
+  $('fixtures-id').value = it.id;
+  $('fixtures-sport').value = it.sport || 'Football';
+  $('fixtures-status').value = it.status || 'upcoming';
+  $('fixtures-matchup').value = it.matchup || '';
+  $('fixtures-date').value = it.date || '';
+  $('fixtures-time').value = it.time || '';
+  $('fixtures-venue').value = it.venue || '';
+  $('fixtures-startat').value = millisToDtLocal(it.startAt);
+  $('fixtures-endat').value = millisToDtLocal(it.endAt);
+  fixturesForm.dataset.existingHomeLogo = it.homeLogo || '';
+  fixturesForm.dataset.existingAwayLogo = it.awayLogo || '';
+  if (it.homeLogo) { const p=$('fixtures-homelogo-image-preview'); p.src=it.homeLogo; p.style.display='block'; }
+  if (it.awayLogo) { const p=$('fixtures-awaylogo-image-preview'); p.src=it.awayLogo; p.style.display='block'; }
+  $('fixtures-form-title').textContent = 'Edit fixture';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── NEXT BIG MATCH (singleton meta/nextBigMatch) ──
+const bigMatchForm = $('bigmatch-form');
+
+// Friendly error helper — turns Supabase permission errors into actionable guidance.
+function explainDatabaseError(ex) {
+  const code = (ex && ex.code) || '';
+  const msg  = (ex && ex.message) || String(ex);
+  if (code === 'permission-denied' || /permission|insufficient/i.test(msg)) {
+    return 'Permission denied. Check your Supabase setup.sql and administrator role.';
+  }
+  if (!auth.currentUser) {
+    return 'You are not signed in — please sign in again and retry.';
+  }
+  return msg;
+}
+
+async function loadBigMatch() {
+  const statusEl = $('bigmatch-status');
+  try {
+    const snap = await getDoc(doc(db, 'meta', 'nextBigMatch'));
+    if (snap.exists()) {
+      const d = snap.data();
+      $('bigmatch-label').value = d.label || '';
+      $('bigmatch-start').value = millisToDtLocal(d.startAt);
+      $('bigmatch-end').value = millisToDtLocal(d.endAt);
+      const fmt = (ms) => ms ? new Date(Number(ms)).toLocaleString() : '(unset)';
+      statusEl.textContent = `Currently set: "${d.label||''}" — starts ${fmt(d.startAt)}${d.endAt?` · ends ${fmt(d.endAt)}`:''}.`;
+      statusEl.style.color = 'var(--muted)';
+    } else {
+      statusEl.textContent = 'No Next Big Match configured yet.';
+      statusEl.style.color = 'var(--muted)';
+    }
+  } catch (ex) {
+    statusEl.textContent = 'Could not load: ' + explainDatabaseError(ex);
+    statusEl.style.color = '#b91c1c';
+  }
+}
+bigMatchForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submitBtn = bigMatchForm.querySelector('button[type="submit"]');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving…'; }
+  try {
+    const startMs = dtLocalToMillis($('bigmatch-start').value);
+    const endMs = dtLocalToMillis($('bigmatch-end').value);
+    if (!startMs) { toast('Start time is required', 'error'); return; }
+    if (endMs && endMs <= startMs) { toast('End time must be after start time', 'error'); return; }
+    await setDoc(doc(db, 'meta', 'nextBigMatch'), {
+      label: $('bigmatch-label').value.trim(),
+      startAt: startMs,
+      endAt: endMs ?? null,
+      updatedAt: serverTimestamp(),
+    });
+    toast('Next Big Match saved');
+    loadBigMatch();
+  } catch (ex) {
+    console.error('[NextBigMatch] save failed', ex);
+    toast(explainDatabaseError(ex), 'error');
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save'; }
+  }
+});
+$('bigmatch-clear').addEventListener('click', async () => {
+  if (!confirm('Remove the Next Big Match? The countdown timer on the fixtures page will be empty.')) return;
+  try {
+    await deleteDoc(doc(db, 'meta', 'nextBigMatch'));
+    bigMatchForm.reset();
+    toast('Cleared');
+    loadBigMatch();
+  } catch (ex) {
+    console.error('[NextBigMatch] clear failed', ex);
+    toast(explainDatabaseError(ex), 'error');
+  }
+});
+
+// ── AUTO-CLEANUP — delete fixtures 5 min after their endAt ──
+const FIVE_MIN_MS = 5 * 60 * 1000;
+async function cleanupConcludedFixtures() {
+  try {
+    const snap = await getDocs(collection(db, 'fixtures'));
+    const now = Date.now();
+    const dead = [];
+    snap.forEach(d => {
+      const end = Number(d.data().endAt);
+      if (isFinite(end) && end > 0 && now >= end + FIVE_MIN_MS) dead.push(d.id);
+    });
+    if (!dead.length) return;
+    await Promise.all(dead.map(id => deleteDoc(doc(db, 'fixtures', id))));
+    renderFixtures();
+  } catch (_) { /* ignore — admin not signed in or rules deny */ }
+}
+setInterval(cleanupConcludedFixtures, 60 * 1000);
+
+// ── TRACK & FIELD UPCOMING ──
+const trackfixForm = $('trackfix-form');
+trackfixForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('trackfix-id').value;
+    const data = {
+      event: $('trackfix-event').value.trim(),
+      category: $('trackfix-category').value,
+      status: $('trackfix-status').value,
+      date: $('trackfix-date').value.trim(),
+      time: $('trackfix-time').value.trim(),
+      venue: $('trackfix-venue').value.trim(),
+      notes: $('trackfix-notes').value.trim(),
+    };
+    if (id) { await updateDoc(doc(db, 'track_fixtures', id), data); toast('Event updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'track_fixtures'), data); toast('Event added'); }
+    resetTrackfixForm(); renderTrackfix();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('trackfix-reset').addEventListener('click', resetTrackfixForm);
+function resetTrackfixForm() { trackfixForm.reset(); $('trackfix-id').value=''; $('trackfix-status').value='upcoming'; $('trackfix-form-title').textContent='Add event'; }
+async function renderTrackfix() {
+  const items = await fetchCollection('track_fixtures');
+  const list = $('trackfix-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No track events scheduled.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="" style="visibility:hidden">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.event)} <span style="color:var(--muted); font-weight:400">· ${escapeHtml(it.category||'')}</span></h4>
+        <p>${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}${it.venue?' · '+escapeHtml(it.venue):''} · <strong style="text-transform:uppercase">${escapeHtml(it.status||'')}</strong></p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editTrackfix(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('track_fixtures', it.id, renderTrackfix));
+  });
+}
+function editTrackfix(it) {
+  $('trackfix-id').value = it.id;
+  $('trackfix-event').value = it.event || '';
+  $('trackfix-category').value = it.category || 'Men';
+  $('trackfix-status').value = it.status || 'upcoming';
+  $('trackfix-date').value = it.date || '';
+  $('trackfix-time').value = it.time || '';
+  $('trackfix-venue').value = it.venue || '';
+  $('trackfix-notes').value = it.notes || '';
+  $('trackfix-form-title').textContent = 'Edit event';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── TRACK & FIELD RESULTS ──
+const trackresForm = $('trackres-form');
+trackresForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('trackres-id').value;
+    const data = {
+      event: $('trackres-event').value.trim(),
+      category: $('trackres-category').value,
+      date: $('trackres-date').value.trim(),
+      venue: $('trackres-venue').value.trim(),
+      first: $('trackres-first').value.trim(),
+      firstMark: $('trackres-firstmark').value.trim(),
+      second: $('trackres-second').value.trim(),
+      secondMark: $('trackres-secondmark').value.trim(),
+      third: $('trackres-third').value.trim(),
+      thirdMark: $('trackres-thirdmark').value.trim(),
+      notes: $('trackres-notes').value.trim(),
+    };
+    if (id) { await updateDoc(doc(db, 'track_results', id), data); toast('Track result updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'track_results'), data); toast('Track result saved'); }
+    resetTrackresForm(); renderTrackres();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('trackres-reset').addEventListener('click', resetTrackresForm);
+function resetTrackresForm() { trackresForm.reset(); $('trackres-id').value=''; $('trackres-form-title').textContent='Add result'; }
+async function renderTrackres() {
+  const items = await fetchCollection('track_results');
+  const list = $('trackres-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No track results yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="" style="visibility:hidden">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.event)} <span style="color:var(--muted); font-weight:400">· ${escapeHtml(it.category||'')}</span></h4>
+        <p>🥇 ${escapeHtml(it.first||'—')} ${it.firstMark?'('+escapeHtml(it.firstMark)+')':''} · ${escapeHtml(it.date||'')}${it.venue?' · '+escapeHtml(it.venue):''}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editTrackres(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('track_results', it.id, renderTrackres));
+  });
+}
+function editTrackres(it) {
+  $('trackres-id').value = it.id;
+  $('trackres-event').value = it.event || '';
+  $('trackres-category').value = it.category || 'Men';
+  $('trackres-date').value = it.date || '';
+  $('trackres-venue').value = it.venue || '';
+  $('trackres-first').value = it.first || '';
+  $('trackres-firstmark').value = it.firstMark || '';
+  $('trackres-second').value = it.second || '';
+  $('trackres-secondmark').value = it.secondMark || '';
+  $('trackres-third').value = it.third || '';
+  $('trackres-thirdmark').value = it.thirdMark || '';
+  $('trackres-notes').value = it.notes || '';
+  $('trackres-form-title').textContent = 'Edit result';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── GALLERY ──
+bindImageInput('gallery');
+const galleryForm = $('gallery-form');
+galleryForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('gallery-id').value;
+    const existing = galleryForm.dataset.existingImage || '';
+    const files=Array.from($('gallery-image-file').files);
+    if(files.length>1){
+      if(id) throw Error('Select only one image when editing.');
+      let done=0;
+      try{for(const file of files){toast('Converting '+(done+1)+' of '+files.length);const image=await compressImage(file);await addDoc(collection(db,'gallery'),{category:$('gallery-category').value,caption:$('gallery-caption').value.trim(),image,createdAt:serverTimestamp()});done++;}}
+      catch(ex){throw Error(done+' of '+files.length+' saved. '+ex.message+' Remove already saved files before retrying.');}
+      toast(done+' photos added');resetGalleryForm();renderGallery();return;
+    }
+    const data = {
+      category: $('gallery-category').value,
+      caption: $('gallery-caption').value.trim(),
+      image: await getImageValue('gallery', existing),
+    };
+    if (!data.image) { toast('Please add an image or image URL', 'error'); return; }
+    if (id) { await updateDoc(doc(db, 'gallery', id), data); toast('Photo updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'gallery'), data); toast('Photo added'); }
+    resetGalleryForm(); renderGallery();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('gallery-reset').addEventListener('click', resetGalleryForm);
+function resetGalleryForm() {
+  galleryForm.reset(); $('gallery-id').value=''; resetImageInput('gallery');
+  galleryForm.dataset.existingImage='';
+  $('gallery-form-title').textContent='Add photo';
+}
+async function renderGallery() {
+  const items = await fetchCollection('gallery');
+  const list = $('gallery-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No photos yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.image||''}" onerror="this.style.opacity=.3">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.caption||'(no caption)')}</h4>
+        <p>${escapeHtml(it.category||'')}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editGallery(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('gallery', it.id, renderGallery));
+  });
+}
+function editGallery(it) {
+  $('gallery-id').value = it.id;
+  $('gallery-category').value = it.category || 'football';
+  $('gallery-caption').value = it.caption || '';
+  galleryForm.dataset.existingImage = it.image || '';
+  if (it.image) { const p=$('gallery-image-preview'); p.src=it.image; p.style.display='block'; }
+  $('gallery-form-title').textContent='Edit photo';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── EXECUTIVES ──
+bindImageInput('executives');
+const execForm = $('executives-form');
+execForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('executives-id').value;
+    const existing = execForm.dataset.existingImage || '';
+    const data = {
+      name: $('executives-name').value.trim(),
+      role: $('executives-role').value.trim(),
+      order: Number($('executives-order').value) || 100,
+      image: await getImageValue('executives', existing),
+    };
+    if (!data.image) { toast('Please add a photo or photo URL', 'error'); return; }
+    if (id) { await updateDoc(doc(db, 'executives', id), data); toast('Member updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'executives'), data); toast('Member added'); }
+    resetExecForm(); renderExec();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('executives-reset').addEventListener('click', resetExecForm);
+function resetExecForm() {
+  execForm.reset(); $('executives-id').value=''; resetImageInput('executives');
+  execForm.dataset.existingImage=''; $('executives-order').value=100;
+  $('executives-form-title').textContent='Add member';
+}
+async function renderExec() {
+  const items = await fetchCollection('executives', 'order', 'asc');
+  const list = $('executives-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No team members yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.image||''}" onerror="this.style.opacity=.3">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.name)}</h4>
+        <p>${escapeHtml(it.role||'')} · order ${it.order ?? '-'}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editExec(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('executives', it.id, renderExec));
+  });
+}
+function editExec(it) {
+  $('executives-id').value = it.id;
+  $('executives-name').value = it.name || '';
+  $('executives-role').value = it.role || '';
+  $('executives-order').value = it.order ?? 100;
+  execForm.dataset.existingImage = it.image || '';
+  if (it.image) { const p=$('executives-image-preview'); p.src=it.image; p.style.display='block'; }
+  $('executives-form-title').textContent='Edit member';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── ATHLETES ──
+bindImageInput('athletes');
+const athForm = $('athletes-form');
+athForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const id = $('athletes-id').value;
+    const existing = athForm.dataset.existingImage || '';
+    const data = {
+      name: $('athletes-name').value.trim(),
+      title: $('athletes-title').value.trim(),
+      order: Number($('athletes-order').value) || 100,
+      image: await getImageValue('athletes', existing),
+    };
+    if (!data.image) { toast('Please add a photo or photo URL', 'error'); return; }
+    if (id) { await updateDoc(doc(db, 'athletes', id), data); toast('Athlete updated'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'athletes'), data); toast('Athlete added'); }
+    resetAthForm(); renderAth();
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+$('athletes-reset').addEventListener('click', resetAthForm);
+function resetAthForm() {
+  athForm.reset(); $('athletes-id').value=''; resetImageInput('athletes');
+  athForm.dataset.existingImage=''; $('athletes-order').value=100;
+  $('athletes-form-title').textContent='Add athlete';
+}
+async function renderAth() {
+  const items = await fetchCollection('athletes', 'order', 'asc');
+  const list = $('athletes-list');
+  list.innerHTML = items.length ? '' : '<div class="empty">No athletes yet.</div>';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <img src="${it.image||''}" onerror="this.style.opacity=.3">
+      <div class="item-meta">
+        <h4>${escapeHtml(it.name)}</h4>
+        <p>${escapeHtml(it.title||'')} · order ${it.order ?? '-'}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" data-edit="${it.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('[data-edit]').addEventListener('click', () => editAth(it));
+    row.querySelector('[data-del]').addEventListener('click', () => deleteItem('athletes', it.id, renderAth));
+  });
+}
+function editAth(it) {
+  $('athletes-id').value = it.id;
+  $('athletes-name').value = it.name || '';
+  $('athletes-title').value = it.title || '';
+  $('athletes-order').value = it.order ?? 100;
+  athForm.dataset.existingImage = it.image || '';
+  if (it.image) { const p=$('athletes-image-preview'); p.src=it.image; p.style.display='block'; }
+  $('athletes-form-title').textContent='Edit athlete';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function loadAll() {
+  renderNews(); renderResults(); renderFixtures();
+  renderTrackfix(); renderTrackres();
+  renderGallery(); renderExec(); renderAth();
+  loadBigMatch();
+  cleanupConcludedFixtures();
+}
+</script>
+</body>
+</html>

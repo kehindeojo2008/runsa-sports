@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery | RUNSA Sports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #002147;
+      --navy-dark: #00152e;
+      --gold: #C9A84C;
+      --white: #FFFFFF;
+      --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0a; color: white; font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+    /* ── HEADER ── */
+    header {
+      padding: 80px 5% 40px;
+      text-align: center;
+      background: linear-gradient(to bottom, var(--navy), #0a0a0a);
+    }
+    h1 { font-family: 'Bebas Neue'; font-size: clamp(3rem, 8vw, 6rem); color: var(--gold); line-height: 1; }
+    .back-link { 
+      display: inline-block; margin-top: 15px; color: white; text-decoration: none; 
+      font-family: 'Barlow Condensed'; text-transform: uppercase; letter-spacing: 2px;
+      border-bottom: 2px solid var(--gold); padding-bottom: 5px; transition: 0.3s;
+    }
+    .back-link:hover { color: var(--gold); letter-spacing: 4px; }
+
+    nav.site-nav { background: var(--navy); padding: 0 5%; height: 80px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img { height: 50px; width: auto; }
+    .nav-logo span { font-family: 'Bebas Neue'; color: var(--white); font-size: 1.5rem; letter-spacing: 1px; }
+    .nav-links { display: flex; list-style: none; gap: 22px; margin: 0; padding: 0; }
+    .nav-links a { color: var(--white); text-decoration: none; font-family: 'Barlow Condensed'; font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; transition: 0.3s; }
+    .nav-links a:hover { color: var(--gold); }
+    .menu-toggle { display: none; color: var(--white); font-size: 26px; cursor: pointer; background: none; border: 0; }
+    @media (max-width: 768px) {
+      nav.site-nav { padding: 0 20px; }
+      .nav-logo span { display: inline; font-size: 1.1rem; }
+      .nav-links { position: fixed; top: 80px; left: -100%; width: 100%; height: calc(100vh - 80px); background: var(--navy); flex-direction: column; align-items: center; padding-top: 50px; transition: 0.5s; z-index: 999; }
+      .nav-links.active { left: 0; }
+      .menu-toggle { display: block; }
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+      padding: 0 5%;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      padding: 12px 30px;
+      font-family: 'Bebas Neue';
+      font-size: 1.2rem;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: var(--transition);
+      letter-spacing: 1px;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(201, 168, 76, 0.3);
+    }
+
+    /* ── GALLERY GRID ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-auto-rows: 350px;
+      gap: 20px;
+      padding: 0 5% 100px;
+      min-height: 600px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      transform: scale(1);
+      opacity: 1;
+      transition: var(--transition);
+    }
+
+    /* Mind-Blowing Hover Effect */
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s ease;
+    }
+    
+    .gallery-item:hover img {
+      transform: scale(1.1) rotate(2deg);
+    }
+
+    .gallery-item .overlay { display: none; }
+
+    /* Hiding elements during filter */
+    .gallery-item.hide {
+      transform: scale(0.7);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      position: absolute; /* Takes them out of the grid flow */
+    }
+
+    /* ── FOOTER ── */
+   footer {
+  background: #00152e; /* Navy Dark */
+  color: white;
+  padding: 80px 8% 30px;
+  border-top: 4px solid var(--gold);
+  margin-top: 0; /* Adjust if needed */
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 60px;
+  margin-bottom: 50px;
+}
+
+.footer-brand h2 {
+  font-family: 'Bebas Neue';
+  font-size: 2.5rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.footer-brand p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 15px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.footer-links h4, .footer-contact h4 {
+  font-family: 'Bebas Neue';
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.footer-links ul {
+  list-style: none;
+}
+
+.footer-links ul li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+  transform: translateX(8px);
+}
+
+.footer-contact p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 30px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 992px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  footer {
+    padding: 60px 5% 30px;
+  }
+}
+
+    /* ── RESPONSIVENESS ── */
+    @media (max-width: 768px) {
+      .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 300px; }
+      h1 { font-size: 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a href="index.html" class="nav-logo">
+      <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo">
+      <span>RUNSA SPORTS</span>
+    </a>
+    <button class="menu-toggle" id="mobile-menu" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links" id="nav-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="news.html">News</a></li>
+      <li><a href="fixtures.html">Fixtures</a></li>
+      <li><a href="index.html#athletes">Athletes</a></li>
+      <li><a href="photos.html">Gallery</a></li>
+      <li><a href="index.html#scholarship">Scholarship</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header>
+    <h1>GALLERY </h1>
+    <a href="index.html" class="back-link">← Return to Home</a>
+  </header>
+
+  <!-- FILTER CONTROLS -->
+  <div class="filter-controls">
+    <button class="filter-btn active" data-filter="all">Show All</button>
+    <button class="filter-btn" data-filter="football">Football</button>
+    <button class="filter-btn" data-filter="basketball">Basketball</button>
+    <button class="filter-btn" data-filter="athletics">Athletics</button>
+    <button class="filter-btn" data-filter="volleyball">Volleyball</button>
+    <button class="filter-btn" data-filter="chess">Chess</button>
+    <button class="filter-btn" data-filter="scrabble">Scrabble</button>
+    <button class="filter-btn" data-filter="badminton">Badminton</button>
+    <button class="filter-btn" data-filter="table-tennis">Table Tennis</button>
+    <button class="filter-btn" data-filter="tennis">Tennis</button>
+  </div>
+
+  <!-- GALLERY GRID -->
+  <div class="gallery-grid" id="gallery">
+    
+    <!-- FOOTBALL IMAGES -->
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7540.webp" alt="Football Action">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7603.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7604.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7605.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7606.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7602.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/Players.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7629.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7628.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7627.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7626.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7625.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/IMG_7624.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/Player.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/90d9edd9-a5cc-42d5-be8d-89ff6c2dc70d_1777191947204.webp" alt="Football Team in Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/3bfbaa75-3b72-43ae-96d8-8b019ae6c7ff_1777191947204.webp" alt="Team Huddle">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/0effa3c5-62ba-4055-99ef-734460c9202f_1777191947204.webp" alt="Match Action">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/3c5d48a2-c8ea-4e1e-adf2-1533e74cab9b_1777191947204.webp" alt="Match Play">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/8449b4cd-a2b5-42d2-83fd-415906620a59_1777191947204.webp" alt="Team Huddle">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/4048617a-d942-40bf-8e10-f838ef974907_1777191947204.webp" alt="Squad Talk">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/301b3562-bb38-4fc5-8136-76bf13178259_1777191947204.webp" alt="Team Huddle">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/04ea74af-5a40-48da-a8f7-8a735a5849ca_1777191947204.webp" alt="Team Members">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/cdb68e5d-e8d3-4118-b6e1-f50066540f3e_1777191947204.webp" alt="Coach">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/6f56ec75-305c-41c6-a6fb-642bb3659f3d_1777191947204.webp" alt="Pre-Match Huddle">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/e5058917-8b0b-4c7c-a23e-107d27708a7b_1777191947204.webp" alt="Match Day Crowd">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/d5aab080-36f7-4cd3-aa6f-042f214a7356_1777191947204.webp" alt="Coach Briefing">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <!-- BASKETBALL IMAGES -->
+    <div class="gallery-item" data-category="basketball">
+      <img src="pictures/IMG_7601.webp" alt="Dunk">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="basketball">
+      <img src="pictures/IMG_7600.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="basketball">
+      <img src="pictures/IMG_7599.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="basketball">
+      <img src="pictures/IMG_7598.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="basketball">
+      <img src="pictures/IMG_7597.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="football">
+      <img src="pictures/Policy.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <!-- ATHLETICS -->
+    <div class="gallery-item" data-category="athletics">
+      <img src="pictures/IMG_7539.webp" alt="Sprinting">
+      <div class="overlay"><span>100m Male Qualifiers</span></div>
+    </div>
+
+    <div class="gallery-item" data-category="athletics">
+      <img src="pictures/IMG_7538.webp" alt="Track">
+      <div class="overlay"><span>100m Women Qualifers </span></div>
+    </div>
+
+       
+  
+
+    <!-- VOLLEYBALL IMAGES -->
+     <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7633.webp" alt="Dunk">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7634.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7635.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7636.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7637.webp" alt="Basketball">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7638.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7639.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+    <div class="gallery-item" data-category="volleyball">
+      <img src="pictures/IMG_7640.webp" alt="Goal">
+      <div class="overlay"><span></span></div>
+    </div>
+   
+    
+   
+     
+
+       
+
+
+    <!-- CAMPUS LIFE / OTHERS -->
+    
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+  <div class="footer-grid">
+    <!-- Brand Column -->
+    <div class="footer-brand">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo" style="height:48px; width:auto;">
+        <h2 style="margin:0;">RUNSA SPORTS</h2>
+      </div>
+      <p>The official home of sports at Redeemer's University. We are dedicated to building a legacy of excellence, integrity, and athletic dominance across all competitions.</p>
+      <div style="margin-top: 25px;">
+        <!-- Placeholder for Social Icons if needed -->
+        </div>
+    </div>
+
+    <!-- Quick Links Column -->
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="news.html">Latest News</a></li>
+        <li><a href="photos.html">Gallery</a></li>
+        <li><a href="fixtures.html">Game Schedule</a></li>
+        <li><a href="index.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact Info Column -->
+    <div class="footer-contact">
+      <h4>Get in Touch</h4>
+      <p>📍 Sports Directorate, Redeemer's University, Ede.</p>
+      <p>📧 runsa@run.edu.ng</p>
+      <p>📞 +2347019481550</p>
+      <p>⏰ Mon - Fri: 8:00 AM - 5:00 PM</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2026 Redeemer's University Sports Association. All Rights Reserved.</p>
+  </div>
+</footer>
+
+  <!-- FILTER SCRIPT -->
+  <script>
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        // 1. Update Active Button UI
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        // 2. Get the category to filter
+        const category = button.getAttribute('data-filter');
+
+        // 3. Filter the Gallery
+        document.querySelectorAll('.gallery-item').forEach(item => {
+          const itemCategory = item.getAttribute('data-category');
+
+          if (category === 'all' || category === itemCategory) {
+            // Show the item
+            item.classList.remove('hide');
+            // Adding a small delay for staggered entrance
+            item.style.position = 'relative';
+            item.style.display = 'block';
+          } else {
+            // Hide the item
+            item.classList.add('hide');
+            // We use setTimeout to hide it from the grid layout after the animation fades
+            setTimeout(() => {
+              if(item.classList.contains('hide')) {
+                item.style.display = 'none';
+              }
+            }, 500); 
+          }
+        });
+      });
+    });
+
+    document.getElementById('mobile-menu')?.addEventListener('click', () => {
+      document.getElementById('nav-list').classList.toggle('active');
+    });
+  </script>
+
+<script type="module">
+  import { loadGallery } from './js/public-renderers.js';
+  loadGallery('#gallery');
+</script>
+<script>
+// Keep broken or unavailable image URLs from leaving empty cards.
+document.addEventListener('error',function(e){const img=e.target;if(img instanceof HTMLImageElement && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}},true);
+document.querySelectorAll('img').forEach(img=>{if(img.complete && img.naturalWidth===0 && img.getAttribute('src') && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}img.decoding='async';if(!img.hasAttribute('loading')&&!img.closest('header,nav,#sports-intro,.hero'))img.loading='lazy';});
+</script>
+</body>
+</html>

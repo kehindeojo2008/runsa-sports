@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RUNSA Sports — Redeemer's University</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700;900&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  
+  <style>
+    :root {
+      --navy: #002147;
+      --navy-light: #003366;
+      --navy-dark: #00152e;
+      --gold: #C9A84C;
+      --gold-light: #D4AF37;
+      --gold-dark: #9A7A2A;
+      --white: #FFFFFF;
+      --off-white: #F8F9FA;
+      --gray-light: #E9ECEF;
+      --text-muted: rgba(255, 255, 255, 0.7);
+      --transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: #E6EEC9;
+      color: var(--navy);
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s ease-out;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes shine {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 80px;
+      background: rgba(0, 33, 71, 0.98);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--gold);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .nav-logo img { height: 50px; width: auto; }
+    .nav-logo span { font-family: 'Bebas Neue'; color: white; font-size: 1.5rem; letter-spacing: 1px; }
+
+    .nav-links { display: flex; list-style: none; gap: 20px; }
+    .nav-links a {
+      color: white; text-decoration: none; font-family: 'Barlow Condensed';
+      font-weight: 600; text-transform: uppercase; font-size: 14px;
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle { display: none; color: white; font-size: 24px; cursor: pointer; }
+
+    /* ── HERO SECTION ── */
+    #home {
+      position: relative; height: 100vh; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: white; overflow: hidden;
+    }
+    .hero-img-container {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+    }
+    .hero-img-container img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.4); transform: scale(1.05);
+      animation: heroZoom 20s infinite alternate;
+    }
+    @keyframes heroZoom { to { transform: scale(1.2); } }
+
+    .hero-content { max-width: 900px; padding: 20px; z-index: 2; }
+    .hero-title {
+      font-family: 'Bebas Neue'; font-size: clamp(3rem, 10vw, 7rem);
+      line-height: 0.9; margin-bottom: 20px;
+      animation: fadeInUp 1s forwards;
+    }
+    .hero-title span { color: var(--gold); }
+    
+    .btn {
+      padding: 15px 40px; font-family: 'Barlow Condensed'; font-weight: 700;
+      text-transform: uppercase; border: none; cursor: pointer;
+      display: inline-block; text-decoration: none; transition: var(--transition);
+      border-radius: 4px; position: relative; overflow: hidden;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+    /* ── NEWS ── */
+    section { padding: 80px 5%; }
+    .section-header { margin-bottom: 50px; }
+    .tag { color: var(--gold); font-family: 'Barlow Condensed'; font-weight: 700; letter-spacing: 3px; }
+    .title { font-family: 'Bebas Neue'; font-size: 45px; color: var(--navy); }
+    .divider { width: 60px; height: 4px; background: var(--gold); margin: 10px 0; }
+
+    .news-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;
+    }
+    .news-card {
+      background: white; border-radius: 8px; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: var(--transition);
+    }
+    .news-card:hover { transform: translateY(-10px); }
+    .news-img-box { height: 220px; width: 100%; overflow: hidden; }
+    .news-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+    .news-card:hover .news-img-box img { transform: scale(1.1); }
+    .news-body { padding: 25px; }
+
+    /* ── FIXTURES TABLE ── */
+    #fixtures { background: #f0f4e1; }
+
+    /* ── TRACK & FIELD UPCOMING ── */
+    #track-fixtures { background: #fff8e1; }
+    .track-event-list { display: grid; gap: 14px; max-width: 900px; margin: 0 auto; }
+    .track-event-card {
+      display: grid; grid-template-columns: 60px 1fr auto; gap: 18px; align-items: center;
+      background: white; padding: 18px 22px; border-radius: 10px;
+      border-left: 5px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: 0.3s;
+    }
+    .track-event-card:hover { transform: translateX(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+    .track-event-icon { font-size: 36px; text-align: center; }
+    .track-event-body h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--navy); letter-spacing: 1px; margin-bottom: 4px; }
+    .track-event-cat { font-size: 13px; color: #888; font-weight: 600; margin-bottom: 4px; }
+    .track-event-meta { font-size: 13px; color: #555; }
+    .track-event-status { padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; }
+    .track-event-status.upcoming { background: #5cfd2b; color: var(--navy); }
+    .track-event-status.live { background: #ff3b30; color: white; animation: pulse 1.5s infinite; }
+    @media (max-width: 600px) {
+      .track-event-card { grid-template-columns: 40px 1fr; }
+      .track-event-status { grid-column: 1 / -1; justify-self: start; }
+      .track-event-icon { font-size: 28px; }
+    }
+    .table-wrapper { width: 100%; overflow-x: auto; background: white; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { background: var(--navy); color: white; padding: 20px; text-align: left; }
+    td { padding: 20px; border-bottom: 1px solid var(--gray-light); }
+    .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+    .live { background: #ff4757; color: white; animation: pulse 1.5s infinite; }
+
+    /* ── ATHLETES (Images in HTML) ── */
+    #athletes { background: var(--navy); color: white; }
+    .title-white { color: white; }
+    .athlete-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; }
+    .athlete-card {
+      position: relative; height: 350px; border-radius: 15px; overflow: hidden;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .athlete-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.8s; }
+    .athlete-info {
+      position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    }
+    .athlete-card:hover img { transform: scale(1.1) translateY(-10px); }
+
+    /* ── SPORTS BOXES (Images in HTML) ── */
+    .sports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+    .sport-box {
+      position: relative; height: 150px; border-radius: 10px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); text-decoration: none;
+    }
+    .sport-box img { position: absolute; width: 100%; height: 100%; object-fit: cover; z-index: 1; filter: brightness(0.6); }
+    .sport-box span { position: relative; z-index: 2; color: white; font-family: 'Bebas Neue'; font-size: 24px; }
+    .sport-box:hover { transform: scale(1.05); }
+    .sport-box:hover img { filter: brightness(0.8); }
+
+    /* ── SCHOLARSHIP ── */
+    .schol-container { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; background: white; border-radius: 20px; overflow: hidden; }
+    .schol-text { flex: 1; padding: 40px; min-width: 300px; }
+    .schol-img { flex: 1; min-width: 300px; height: 400px; }
+    .schol-img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── ABOUT & EXECUTIVES ── */
+.about-text {
+    font-size: 1.2rem;
+    max-width: 900px;
+    margin-bottom: 50px;
+    color: var(--navy);
+    line-height: 1.8;
+}
+
+.exec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.exec-card {
+    background: white;
+    padding: 15px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    transition: var(--transition);
+    perspective: 1000px; /* For 3D effect */
+}
+
+.exec-img-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.exec-img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.exec-info { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.exec-info h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    color: var(--navy);
+    text-transform: uppercase;
+}
+.exec-role {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 34px;
+    padding: 7px 14px;
+    border: 1px solid rgba(201, 168, 76, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    box-shadow: 0 4px 12px rgba(0, 33, 71, 0.16);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.35;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.exec-role::before {
+    content: "";
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+}
+
+.exec-card:hover {
+    transform: rotateY(10deg) translateY(-10px);
+    box-shadow: -10px 20px 40px rgba(0,0,0,0.1);
+}
+
+.exec-card:hover img {
+    transform: scale(1.1);
+}
+
+/* ── PHOTO GALLERY MOSAIC ── */
+.gallery-mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 250px;
+    gap: 15px;
+}
+
+.gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gallery-overlay { display: none; }
+.gallery-item:hover img { transform: scale(1.1) rotate(2deg); }
+
+/* Mosaic Layout Rules */
+.gallery-item.large { grid-column: span 2; grid-row: span 2; }
+.gallery-item.wide { grid-column: span 2; }
+
+footer {
+  background: #00152e; /* Navy Dark */
+  color: white;
+  padding: 80px 8% 30px;
+  border-top: 4px solid var(--gold);
+  margin-top: 0; /* Adjust if needed */
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 60px;
+  margin-bottom: 50px;
+}
+
+.footer-brand h2 {
+  font-family: 'Bebas Neue';
+  font-size: 2.5rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.footer-brand p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 15px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.footer-links h4, .footer-contact h4 {
+  font-family: 'Bebas Neue';
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.footer-links ul {
+  list-style: none;
+}
+
+.footer-links ul li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+  transform: translateX(8px);
+}
+
+.footer-contact p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 30px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 992px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  footer {
+    padding: 60px 5% 30px;
+  }
+}
+
+@media (max-width: 992px) {
+    .gallery-mosaic { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .gallery-mosaic { grid-template-columns: 1fr; grid-auto-rows: 200px; }
+    .gallery-item.large, .gallery-item.wide { grid-column: span 1; grid-row: span 1; }
+}
+
+
+
+    /* ── CONTACT ── */
+    /* ── REDESIGNED CONTACT STYLES ── */
+#contact {
+  position: relative;
+  padding: clamp(72px, 10vw, 120px) clamp(16px, 8vw, 8%);
+  background: var(--navy-dark);
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Background Image Layer */
+.contact-visual-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 1;
+}
+.contact-visual-bg img {
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0.2; /* Subtle background presence */
+  filter: grayscale(100%) contrast(120%);
+}
+
+.contact-overlay-content {
+  position: relative;
+  z-index: 2;
+}
+
+.contact-grid-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(20px, 4vw, 40px);
+  margin-top: 50px;
+  align-items: start;
+}
+
+/* ── FORM CARD (Glassmorphism) ── */
+.contact-form-card {
+  min-width: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: clamp(20px, 4vw, 50px);
+  border-radius: 24px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+}
+
+#contact form { width: 100%; }
+
+.input-group {
+  position: relative;
+  width: 100%;
+  margin-bottom: 30px;
+  min-width: 0;
+}
+
+.input-group input, 
+.input-group textarea,
+.input-group select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  background: rgba(0, 33, 71, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  padding: 20px 16px 10px;
+  color: white;
+  font-family: 'Barlow', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.input-group textarea {
+  min-height: 144px;
+  padding-top: 24px;
+  resize: vertical;
+}
+
+.input-group input:focus,
+.input-group textarea:focus,
+.input-group select:focus {
+  border-color: var(--gold);
+  background: rgba(0, 33, 71, 0.82);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.2);
+}
+
+.input-group select {
+  min-height: 58px;
+  padding: 14px 42px 14px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 2px solid var(--gold);
+  border-radius: 10px;
+  color: var(--white);
+  background-color: rgba(0, 33, 71, 0.9);
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.input-group select:focus {
+  border-color: var(--gold);
+}
+
+.input-group select option {
+  padding: 10px;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.input-group label {
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+  pointer-events: none;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Floating Label Animation */
+.input-group input:focus + label,
+.input-group input:not(:placeholder-shown) + label,
+.input-group textarea:focus + label,
+.input-group textarea:not(:placeholder-shown) + label {
+  top: 4px;
+  font-size: 11px;
+  color: var(--gold);
+}
+
+/* ── SUBMIT BUTTON ── */
+.contact-submit-btn {
+  width: 100%;
+  padding: 18px;
+  background: var(--gold);
+  border: none;
+  border-radius: 12px;
+  color: var(--navy);
+  font-family: 'Bebas Neue';
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: 0.4s;
+}
+
+.contact-submit-btn:hover {
+  background: var(--gold-light);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(201, 168, 76, 0.3);
+}
+
+.btn-shine {
+  position: absolute;
+  top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: 0.6s;
+}
+
+.contact-submit-btn:hover .btn-shine {
+  left: 100%;
+}
+
+/* ── INFO TILES ── */
+.info-tile {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 25px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  transition: 0.3s;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.info-tile:hover {
+  background: rgba(201, 168, 76, 0.1);
+  transform: translateX(10px);
+  border-color: var(--gold);
+}
+
+.tile-icon {
+  font-size: 1.5rem;
+  width: 50px; height: 50px;
+  background: var(--navy);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.tile-text h4 { font-family: 'Bebas Neue'; color: var(--gold); font-size: 1.2rem; }
+.tile-text p { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+
+.social-connect { margin-top: 40px; text-align: center; }
+.social-row { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+.social-circle {
+  width: 45px; height: 45px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--white); text-decoration: none;
+  font-family: 'Bebas Neue'; font-size: 0.9rem;
+  transition: 0.3s; cursor: pointer;
+}
+.social-circle svg { width: 22px; height: 22px; fill: currentColor; }
+.social-circle .icon-outline { fill: none; stroke: currentColor; stroke-width: 2; }
+.social-circle:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); transform: scale(1.1); }
+
+@media (max-width: 992px) {
+  .contact-grid-wrapper { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  #contact { padding: 72px 16px; }
+  .contact-grid-wrapper { margin-top: 32px; gap: 24px; }
+  .contact-form-card { padding: 20px; border-radius: 16px; }
+  .input-group { margin-bottom: 24px; }
+  .input-group input, .input-group textarea, .input-group select { font-size: 16px; }
+  .input-group textarea { min-height: 128px; }
+  .contact-info-tiles { min-width: 0; }
+  .info-tile { padding: 18px; gap: 14px; }
+  .tile-text { min-width: 0; overflow-wrap: anywhere; }
+  .info-tile:hover { transform: translateY(-2px); }
+}
+    
+    /* ── FOOTER ── */
+  
+    /* ── RESPONSIVENESS ── */
+    @media (max-width: 992px) {
+      .contact-flex { grid-template-columns: 1fr; }
+      .hero-title { font-size: 4rem; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links {
+        position: fixed; top: 80px; left: -100%; width: 100%; height: calc(100vh - 80px);
+        background: var(--navy); flex-direction: column; align-items: center; padding-top: 50px;
+        transition: 0.5s;
+      }
+      .nav-links.active { left: 0; }
+      .menu-toggle { display: block; }
+      .schol-container { flex-direction: column-reverse; }
+      .schol-img { width: 100%; height: 250px; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  
+    #sports-intro[hidden]{display:none!important}
+    #sports-intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(ellipse at center,#123d66 0%,#00152e 72%);color:white;opacity:1;transition:opacity .35s ease;pointer-events:none}
+    #sports-intro .intro-brand{display:flex;align-items:center;gap:clamp(12px,3vw,30px);animation:intro-arrive .75s ease both;font:900 clamp(34px,7vw,100px)/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em}
+    #sports-intro img{width:clamp(70px,13vw,155px);height:clamp(70px,13vw,155px);object-fit:contain}
+    #sports-intro b{color:#d4af37}
+    #sports-intro .intro-line{height:3px;width:min(65vw,440px);background:#d4af37;transform-origin:left;animation:intro-line 1.3s ease both}
+    #sports-intro.intro-exit{opacity:0}
+    @keyframes intro-arrive{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes intro-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @media(prefers-reduced-motion:reduce){#sports-intro{display:none!important}}
+</style>
+</head>
+<body>
+<!-- Intro shown on each page load; never blocks the page if JavaScript is disabled. -->
+<div id="sports-intro" aria-hidden="true" hidden>
+  <div class="intro-brand"><img src="pictures/runsa%20logo.webp" alt="" fetchpriority="high"><span>RUNSA <b>SPORTS</b></span></div>
+  <div class="intro-line"></div>
+</div>
+<script>
+(function(){
+  const intro=document.getElementById('sports-intro');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  intro.hidden=false;
+  setTimeout(()=>{intro.classList.add('intro-exit');setTimeout(()=>intro.remove(),400);},1600);
+})();
+</script>
+
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">
+    <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo">
+    <span>RUNSA SPORTS</span>
+  </div>
+  <div class="menu-toggle" id="mobile-menu">☰</div>
+  <ul class="nav-links" id="nav-list">
+    <li><a href="#home">Home</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="fixtures.html">Fixtures</a></li>
+    <li><a href="#athletes">Athletes</a></li>
+    <li><a href="photos.html">Gallery</a></li>
+    
+    <li><a href="#scholarship">Scholarship</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO SECTION -->
+<section id="home">
+  <div class="hero-img-container">
+    <!-- HERO IMAGE IN HTML -->
+    <img src="pictures/IMG_7629.webp" alt="Hero">
+  </div>
+  <div class="hero-content">
+    <h1 class="hero-title">REDEEMER'S UNIVERSITY<br><span>SPORTS </span></h1>
+    <p style="font-size: 1.2rem; margin-bottom: 30px; color: var(--text-muted);">The Home of Champions. Building a legacy of excellence and sportsmanship.</p>
+    <a href="news.html" class="btn btn-gold">Latest Updates</a>
+  </div>
+</section>
+
+
+<!-- NEWS SECTION -->
+<section id="news" class="reveal">
+  <div class="section-header">
+    <p class="tag">Highlights</p>
+    <h2 class="title">Latest Sports News</h2>
+    <div class="divider"></div>
+  </div>
+ <!-- UPDATED NEWS SECTION FOR LANDING PAGE -->
+<div class="news-grid">
+  <!-- News Card 0 - LATEST -->
+  <a href="blog.html?id=0" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <img src="pictures/leadcity-vs-run-fulltime.webp" alt="LeadCity 0 - 1 Redeemer's University">
+    </div>
+    <div class="news-body">
+      <p class="news-cat" style="color: var(--gold); font-weight: bold; font-size: 12px;">FOOTBALL</p>
+      <h3 class="news-title">Full Time. Job Done. Redeemer's University Win.</h3>
+      <p>LeadCity University 0 — 1 Redeemer's University. The final whistle has blown. The result is confirmed. In a hard-fought encounter, the RUN boys held their nerve and struck when it mattered most...</p>
+    </div>
+  </a>
+
+  <!-- News Card 1 -->
+  <a href="blog.html?id=1" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <img src="pictures/Policy.webp" alt="News 1">
+    </div>
+    <div class="news-body">
+      <p class="news-cat" style="color: var(--gold); font-weight: bold; font-size: 12px;">FOOTBALL</p>
+      <h3 class="news-title">From Kickoff to Final Whistle — The RUNSA League Was Unforgettable</h3>
+      <p>A Tournament. A Journey. A Legacy.
+It’s over. The dust has settled, the final whistle has blown, and the noise has faded — but the memories? Those will last a long time...
+      </p>
+    </div>
+  </a>
+
+  <!-- News Card 2 -->
+  <a href="blog.html?id=2" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <img src="pictures/IMG_7540.webp" alt="News 2">
+    </div>
+    <div class="news-body">
+      <p class="news-cat" style="color: var(--gold); font-weight: bold; font-size: 12px;">BASKETBALL</p>
+      <h3 class="news-title">The Freshers Cup Was Everything</h3>
+      <p>If you missed the Freshers Cup this year, you missed something special. What started as a sporting tournament for incoming students quickly became one of the most electrifying events on the Redeemer’s University calendar — and nobody who was there will be forgetting it anytime soon...</p>
+    </div>
+  </a>
+
+  <!-- News Card 3 -->
+  <a href="blog.html?id=3" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <img src="pictures/IMG_7643.webp" alt="News 2">
+    </div>
+    <div class="news-body">
+      <p class="news-cat" style="color: var(--gold); font-weight: bold; font-size: 12px;">SCHOLARSHIP</p>
+      <h3 class="news-title">Win a Medal, Earn a Scholarship — RUN’s Sports Scholarship Award Explained</h3>
+      <p>Your Athletic Excellence Deserves to Be Rewarded.
+At Redeemer’s University Nigeria, sport is not just an extracurricular activity — it is a pathway. A pathway to recognition, to opportunity, and now more than ever, to financial reward...</p>
+    </div>
+  </a>
+</div>
+</section>
+
+<!-- FIXTURES -->
+<section id="fixtures" class="reveal">
+  <div class="section-header">
+    <p class="tag">Upcoming</p>
+    <h2 class="title">Game Schedule</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Sport</th>
+          <th>Matchup</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Schedule rows are loaded from Firestore via the admin panel. -->
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TRACK & FIELD UPCOMING -->
+<section id="track-fixtures" class="reveal">
+  <div class="section-header">
+    <p class="tag">On The Track</p>
+    <h2 class="title">Track & Field — Upcoming Events</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="track-event-list" id="track-event-list"></div>
+</section>
+
+<!-- ATHLETES SECTION -->
+<section id="athletes" class="reveal">
+  <div class="section-header">
+    <p class="tag">Spotlight</p>
+    <h2 class="title title-white">Our Star Athletes</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="athlete-grid">
+    <div class="athlete-card">
+      <img src="pictures/MTN.webp" alt="Kehinde Ojo">
+      <div class="athlete-info">
+        <h3>Kehinde Ojo</h3>
+        <p style="color:var(--gold)">Sprint MVP</p>
+      </div>
+    </div>
+    <div class="athlete-card">
+      <img src="pictures/bf49a762-fc46-4bab-90ac-54f780224fe9.webp" alt="Abioye Erioluwa">
+      <div class="athlete-info">
+        <h3>Abioye Erioluwa</h3>
+        <p style="color:var(--gold)">Athletics Captain</p>
+      </div>
+    </div>
+    <div class="athlete-card">
+      <img src="pictures/IMG_7610.webp" alt="Owolabi-Adum Faustina">
+      <div class="athlete-info">
+        <h3>Owolabi-Adum Faustina</h3>
+        <p style="color:var(--gold)">Female Football MVP</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPORTS CATEGORIES -->
+<section id="sports" class="reveal">
+  <div class="section-header">
+    <p class="tag">Diversity</p>
+    <h2 class="title">Our Sports</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="sports-grid">
+    <a href="photos.html" class="sport-box">
+      <img src="pictures/download%20%283%29.webp" alt="Football">
+      <span>Football</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+      <img src="pictures/download%20%284%29.webp" alt="Basketball">
+      <span>Basketball</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+        <img src="pictures/Villejuif%20vs%20Charenton%20%28%C3%89lite%29_3-2%20Villejuif_%28Petit%20test%20photo%20avec%20mon%20nouveau%20filtre%29.webp" alt="Volleyball">
+        <span>Volleyball</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+        <img src="pictures/badminton.webp" alt="Badminton">
+        <span>Badminton</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+        <img src="pictures/STOLNI%20TENIS%20%20_%20%20PING%20PONG%20%20_%20TRENINZI%20_%20%20ZAGREB%20_%20HEINZELOVA.webp" alt="Table Tennis">
+        <span>Table Tennis</span>
+    </a>
+     <a href="photos.html" class="sport-box">
+        <img src="pictures/download.webp" alt="Lawn Tennis">
+        <span>Lawn Tennis</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+        <img src="pictures/download%20%282%29.webp" alt="Chess">
+        <span>Chess</span>
+    </a>
+    <a href="photos.html" class="sport-box">
+        <img src="pictures/14%20board%20games%20that%20double%20as%20learning%20tools.webp" alt="Chess">
+        <span>Scrabble</span>
+    </a>
+  </div>
+</section>
+
+<!-- SCHOLARSHIP SECTION -->
+<section id="scholarship" class="reveal">
+  <div class="schol-container">
+    <div class="schol-text">
+      <p class="tag">Funding</p>
+      <h2 class="title">Sports Scholarships</h2>
+      <div class="divider"></div>
+      <p style="margin: 20px 0;">Represent Redeemer's University in national or international sports and qualify for tuition waivers.</p>
+      <ul>
+        <li>🥇 Gold: 100% Tuition Waiver</li>
+        <li>🥈 Silver: 50% Tuition Waiver</li>
+      </ul>
+    </div>
+    <div class="schol-img">
+      <img src="pictures/IMG_7642.webp" alt="Scholarship">
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT & EXECUTIVES SECTION -->
+<section id="about" class="reveal">
+  <div class="section-header">
+    <p class="tag">Who We Are</p>
+    <h2 class="title">About RUNSA Sports</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="about-container">
+    <div class="about-text">
+      <p>The Redeemer’s University Sports is the heartbeat of campus life. 
+        We believe that sports are more than just games—they are a platform for building leadership, discipline, and a spirit of excellence. Our mission is to produce world-class student-athletes who excel both in the classroom and on the field. There are different sports facilities on campus and within the halls of residence. Our students engage in sports such as; Football, Basketball, Volleyball, Track & Field, Table-Tennis, Chess, Scrabble and Tennis.
+      </p>
+    </div>
+  </div>
+
+  <h3 class="title" style="font-size: 30px; margin: 40px 0 30px;">The Team</h3>
+  <div class="exec-grid">
+    <div class="exec-card">
+      <div class="exec-img-container"><img src="pictures/MTN.webp" alt="Kehinde Ojo"></div>
+      <div class="exec-info"><h4>Kehinde Ojo</h4><p class="exec-role">Sport Director</p></div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-img-container"><img src="pictures/IMG_7610.webp" alt="Owolabi-Adum Faustina"></div>
+      <div class="exec-info"><h4>Owolabi-Adum Faustina</h4><p class="exec-role">Female Football Captain</p></div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-img-container"><img src="pictures/download%20%284%29.webp" alt="Fajumo Oluwatobi"></div>
+      <div class="exec-info"><h4>Fajumo Oluwatobi</h4><p class="exec-role">Basketball Captain</p></div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-img-container"><img src="pictures/bf49a762-fc46-4bab-90ac-54f780224fe9.webp" alt="Abioye Erioluwa"></div>
+      <div class="exec-info"><h4>Abioye Erioluwa</h4><p class="exec-role">Athletics Captain</p></div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-img-container"><img src="pictures/Villejuif%20vs%20Charenton%20%28%C3%89lite%29_3-2%20Villejuif_%28Petit%20test%20photo%20avec%20mon%20nouveau%20filtre%29.webp" alt="Julius Adekunle"></div>
+      <div class="exec-info"><h4>Julius Adekunle</h4><p class="exec-role">Volleyball Captain</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO GALLERY SECTION -->
+<section id="gallery" class="reveal" style="background: #00152e;">
+  <div class="section-header">
+    <p class="tag">In Action</p>
+    <h2 class="title title-white">Photo Gallery</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="gallery-mosaic">
+    <div class="gallery-item large">
+      <img src="pictures/IMG_7629.webp" alt="Action Shot 1">
+      <div class="gallery-overlay"><span></span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="pictures/IMG_7633.webp" alt="Action Shot 2">
+      <div class="gallery-overlay"><span>Volleyball</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="pictures/IMG_7538.webp" alt="Action Shot 3">
+      <div class="gallery-overlay"><span>100 Meters Women</span></div>
+    </div>
+    <div class="gallery-item wide">
+      <img src="pictures/IMG_7598.webp" alt="Action Shot 4">
+      <div class="gallery-overlay"><span>Basketball</span></div>
+    </div>
+    <div class="gallery-item">
+        <img src="pictures/Players.webp" alt="Action Shot 5">
+        <div class="gallery-overlay"><span></span></div>
+    </div>
+     <div class="gallery-item">
+        <img src="pictures/IMG_7643.webp" alt="Action Shot 5">
+        <div class="gallery-overlay"><span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<!-- REDESIGNED CONTACT SECTION -->
+<section id="contact" class="reveal">
+  <!-- Section Background Image in HTML -->
+  <div class="contact-visual-bg">
+    <img src="pictures/IMG_7628.webp" alt="Stadium Background">
+  </div>
+
+  <div class="contact-overlay-content">
+    <div class="section-header" style="text-align: center;">
+      <p class="tag" style="color: var(--gold-light);">Get In Touch</p>
+      <h2 class="title" style="color: white; font-size: clamp(3rem, 6vw, 4rem);">Contact the Directorate</h2>
+      <div class="divider" style="margin: 15px auto;"></div>
+    </div>
+
+    <div class="contact-grid-wrapper">
+      
+      <!-- Left Side: Interactive Form -->
+      <div class="contact-form-card">
+        <form id="contact-form">
+          <!-- EmailJS contact form -->
+          
+          
+          
+          <input type="text" name="_honey" style="display:none">
+
+          <div class="input-group">
+            <input type="text" id="name" name="name" required placeholder=" ">
+            <label for="name">Full Name</label>
+          </div>
+          
+          <div class="input-group">
+            <input type="email" id="email" name="email" required placeholder=" ">
+            <label for="email">Email Address</label>
+          </div>
+
+          <div class="input-group">
+            <select id="subject" name="subject" required>
+              <option value="" disabled selected>Inquiry Topic</option>
+              <option>Scholarship Inquiry</option>
+              <option>Team Recruitment</option>
+              <option>Sponsorships</option>
+              <option>General Feedback</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <textarea id="message" name="message" rows="4" required placeholder=" "></textarea>
+            <label for="message">Your Message</label>
+          </div>
+
+          <button type="submit" class="contact-submit-btn">
+            <span>Send Message</span>
+            <div class="btn-shine"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Side: Info Tiles -->
+      <div class="contact-info-tiles">
+        
+        <div class="info-tile">
+          <div class="tile-icon">📍</div>
+          <div class="tile-text">
+            <h4>Location</h4>
+            <p>Sports Directorate, Redeemer's University, Ede, Osun State.</p>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <div class="tile-icon">✉️</div>
+          <div class="tile-text">
+            <h4>Official Email</h4>
+            <p>runsa@run.edu.ng</p>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <div class="tile-icon">📞</div>
+          <div class="tile-text">
+            <h4>Phone Support</h4>
+            <p>+234 8055757636</p>
+          </div>
+        </div>
+
+        <!-- Social Connections -->
+        <div class="social-connect">
+          <p>Follow the Royals</p>
+          <div class="social-row">
+            <a class="social-circle" href="https://www.instagram.com/_runsports_?gwpx=MTMydTh6Ym85Nmp5Mw==" aria-label="Instagram" title="Add Instagram link">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect class="icon-outline" x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle class="icon-outline" cx="12" cy="12" r="4"></circle>
+                <circle cx="18" cy="6" r="1.2"></circle>
+              </svg>
+            </a>
+           
+            <a class="social-circle" href="https://snapchat.com/t/fjKnMkW2" aria-label="Snapchat" title="Add Snapchat link">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.2c-3.5 0-5.8 2.8-5.8 6.3v3.2c0 .9-.6 1.7-1.6 2.1-.6.3-.9.9-.6 1.4.4.7 1.2 1.2 2 1.6.6.2.9.8 1.2 1.4.3.6.4 1.4.3 2.1-.1 1.4.8 2.6 2.2 2.6.9 0 1.7-.4 2.2-.9.4-.3.9-.3 1.3 0 .6.5 1.4.9 2.2.9 1.4 0 2.3-1.1 2.2-2.6-.1-.7 0-1.5.3-2.1.3-.6.6-1.2 1.2-1.4.8-.4 1.6-.9 2-1.6.3-.5 0-1.1-.6-1.4-1-.4-1.6-1.2-1.6-2.1V8c0-3.3-2.4-5.8-5.7-5.8z"></path>
+              </svg>
+            </a>
+           
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <!-- Brand Column -->
+    <div class="footer-brand">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo" style="height:48px; width:auto;">
+        <h2 style="margin:0;">RUNSA SPORTS</h2>
+      </div>
+      <p>The official home of sports at Redeemer's University. We are dedicated to building a legacy of excellence, integrity, and athletic dominance across all competitions.</p>
+      <div style="margin-top: 25px;">
+        <!-- Placeholder for Social Icons if needed -->
+       
+      </div>
+    </div>
+
+    <!-- Quick Links Column -->
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="photos.html">Gallery</a></li>
+        <li><a href="fixtures.html">Game Schedule</a></li>
+        <li><a href="index.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact Info Column -->
+    <div class="footer-contact">
+      <h4>Get in Touch</h4>
+      <p>📍 Sports Directorate, Redeemer's University, Ede.</p>
+      <p>📧 runsa@run.edu.ng</p>
+      <p>📞 +2347019481550</p>
+      <p>⏰ Mon - Fri: 8:00 AM - 5:00 PM</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2026 Redeemer's University Sports Association.  All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile Menu Logic
+  const menuToggle = document.getElementById('mobile-menu');
+  const navList = document.getElementById('nav-list');
+
+  menuToggle.addEventListener('click', () => {
+    navList.classList.toggle('active');
+    menuToggle.textContent = navList.classList.contains('active') ? '✖' : '☰';
+  });
+
+  // Close menu on link click
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+      navList.classList.remove('active');
+      menuToggle.textContent = '☰';
+    });
+  });
+
+  // Reveal on Scroll Logic
+  const observerOptions = { threshold: 0.1 };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+<script type="module">
+  import {
+    loadNewsForIndex, loadFixturesForIndex, loadAthletes, loadExecutives,
+    loadTrackFixturesForIndex, startFixtureLiveTicker
+  } from './js/public-renderers.js';
+  (async () => {
+    loadNewsForIndex('.news-grid');
+    await loadFixturesForIndex('#fixtures table tbody');
+    loadTrackFixturesForIndex('#track-event-list');
+    loadAthletes('#athletes .athlete-grid');
+    loadExecutives('#about .exec-grid');
+    startFixtureLiveTicker();
+  })();
+</script>
+<script type="module" src="./js/contact.js"></script>
+<script>
+// Keep broken or unavailable image URLs from leaving empty cards.
+document.addEventListener('error',function(e){const img=e.target;if(img instanceof HTMLImageElement && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}},true);
+document.querySelectorAll('img').forEach(img=>{if(img.complete && img.naturalWidth===0 && img.getAttribute('src') && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}img.decoding='async';if(!img.hasAttribute('loading')&&!img.closest('header,nav,#sports-intro,.hero'))img.loading='lazy';});
+</script>
+</body>
+</html>

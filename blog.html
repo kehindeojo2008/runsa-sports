@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | RUNSA Sports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #002147; --gold: #C9A84C; --white: #FFFFFF; --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Barlow', sans-serif; background: #f9f9f9; color: var(--navy); line-height: 1.8; opacity: 0; transition: opacity 1s; }
+    body.loaded { opacity: 1; }
+
+    /* Reading Progress Bar */
+    .progress-bar { position: fixed; top: 0; left: 0; height: 5px; background: var(--gold); width: 0%; z-index: 2000; }
+
+    nav { background: var(--navy); padding: 0 5%; height: 80px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
+    .logo { font-family: 'Bebas Neue'; color: var(--white); font-size: 24px; text-decoration: none; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img { height: 50px; width: auto; }
+    .nav-logo span { font-family: 'Bebas Neue'; color: var(--white); font-size: 1.5rem; letter-spacing: 1px; }
+    .nav-links { display: flex; list-style: none; gap: 22px; margin: 0; padding: 0; }
+    .nav-links a { color: var(--white); text-decoration: none; font-family: 'Barlow Condensed'; font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; transition: 0.3s; }
+    .nav-links a:hover { color: var(--gold); }
+    .menu-toggle { display: none; color: var(--white); font-size: 26px; cursor: pointer; background: none; border: 0; }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-logo span { display: inline; font-size: 1.1rem; }
+      .nav-links { position: fixed; top: 80px; left: -100%; width: 100%; height: calc(100vh - 80px); background: var(--navy); flex-direction: column; align-items: center; padding-top: 50px; transition: 0.5s; z-index: 999; }
+      .nav-links.active { left: 0; }
+      .menu-toggle { display: block; }
+    }
+    
+    /* Article Hero */
+    .hero { position: relative; height: 70vh; display: flex; align-items: flex-end; overflow: hidden; background: var(--navy); }
+    .hero img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transform: scale(1.1); transition: 2s ease-out; }
+    .hero.active img { transform: scale(1); }
+    .hero-content { position: relative; z-index: 10; padding: 60px 8%; color: white; width: 100%; background: linear-gradient(transparent, rgba(0,33,71,0.9)); }
+    .cat-tag { background: var(--gold); color: var(--navy); padding: 4px 12px; font-weight: 900; text-transform: uppercase; font-size: 14px; }
+    h1 { font-family: 'Bebas Neue'; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 0.9; margin: 20px 0; }
+
+    /* Article Body */
+    .article-body { max-width: 800px; margin: 60px auto; padding: 0 20px; animation: fadeInUp 1s forwards; }
+    .main-text { font-size: 1.2rem; color: #333; margin-bottom: 30px; }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+   /* ── SHARED FOOTER STYLING ── */
+footer {
+  background: #00152e; /* Navy Dark */
+  color: white;
+  padding: 80px 8% 30px;
+  border-top: 4px solid var(--gold);
+  margin-top: 0; /* Adjust if needed */
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 60px;
+  margin-bottom: 50px;
+}
+
+.footer-brand h2 {
+  font-family: 'Bebas Neue';
+  font-size: 2.5rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.footer-brand p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 15px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.footer-links h4, .footer-contact h4 {
+  font-family: 'Bebas Neue';
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.footer-links ul {
+  list-style: none;
+}
+
+.footer-links ul li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+  transform: translateX(8px);
+}
+
+.footer-contact p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 30px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 992px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  footer {
+    padding: 60px 5% 30px;
+  }
+}
+  </style>
+</head>
+<body id="news-page">
+
+  <div class="progress-bar" id="scrollBar"></div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo">
+      <span>RUNSA SPORTS</span>
+    </a>
+    <button class="menu-toggle" id="mobile-menu" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links" id="nav-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="news.html">News</a></li>
+      <li><a href="fixtures.html">Fixtures</a></li>
+      <li><a href="index.html#athletes">Athletes</a></li>
+      <li><a href="photos.html">Gallery</a></li>
+      <li><a href="index.html#scholarship">Scholarship</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero" id="hero-section">
+    <!-- HERO IMAGE IN HTML (Src changed by JS) -->
+    <img id="article-img" src="" alt="News Banner">
+    <div class="hero-content">
+      <span class="cat-tag" id="article-cat">Category</span>
+      <h1 id="article-title">Loading News...</h1>
+      <p id="article-date">October 24, 2025</p>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <div class="main-text" id="article-content">
+      <!-- Content injected by JS -->
+    </div>
+  </article>
+<!-- FOOTER SECTION -->
+<footer>
+  <div class="footer-grid">
+    <!-- Brand Column -->
+    <div class="footer-brand">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo" style="height:48px; width:auto;">
+        <h2 style="margin:0;">RUNSA SPORTS</h2>
+      </div>
+      <p>The official home of sports at Redeemer's University. We are dedicated to building a legacy of excellence, integrity, and athletic dominance across all competitions.</p>
+      <div style="margin-top: 25px;">
+        <!-- Placeholder for Social Icons if needed -->
+        </div>
+    </div>
+
+    <!-- Quick Links Column -->
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="news.html">Latest News</a></li>
+        <li><a href="photos.html">Gallery</a></li>
+        <li><a href="fixtures.html">Game Schedule</a></li>
+        <li><a href="index.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact Info Column -->
+    <div class="footer-contact">
+      <h4>Get in Touch</h4>
+      <p>📍 Sports Directorate, Redeemer's University, Ede.</p>
+      <p>📧 runsa@run.edu.ng</p>
+      <p>📞 +2347019481550</p>
+      <p>⏰ Mon - Fri: 8:00 AM - 5:00 PM</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2025 Redeemer's University Sports Association. Developed for RUN Athletics. All Rights Reserved.</p>
+  </div>
+</footer>
+
+  <script>
+    // 1. THE NEWS "DATABASE"
+    const newsDatabase = [
+      {
+        title: "Full Time. Job Done. Redeemer's University Win.",
+        category: "Football",
+        image: "pictures/leadcity-vs-run-fulltime.webp",
+        date: "April 26, 2026",
+        content: `🚨 Full Time. Job Done. Redeemer's University Win.<br>
+<strong>LeadCity University 0 — 1 Redeemer's University</strong><br>
+The final whistle has blown. The result is confirmed. Redeemer's University have done it.<br>
+In what was a hard-fought, intense encounter against LeadCity University, the RUN boys held their nerve, defended with grit, and struck when it mattered most. One goal. One moment. All three points.<br>
+This is what we came for. 🔥
+<br><br>
+<strong>The Goal That Settled It</strong><br>
+Mara and Jegede combined for the moment that will be replayed in the minds of everyone who witnessed it. A touch of class, a finish of confidence, and suddenly the RUN end of the stadium erupted. That goal wasn't just a goal — it was a statement.<br>
+Special mention to Mara and Jegede, whose performance throughout the game was nothing short of legendary. The kind of display that reminds everyone exactly why RUN came here to compete.
+<br><br>
+<strong>How the Game Played Out</strong><br>
+From the first whistle, this was never going to be a comfortable afternoon. LeadCity came with a plan and they made RUN work for every inch of the pitch.<br>
+But Redeemer's held firm. Defensively disciplined, tactically switched on, and mentally tough — this team refused to crack under pressure. When chances came, they were taken. When danger came, it was dealt with.<br>
+The goal was the difference, and from that point, RUN saw the game out with the composure of a side that knew exactly what was at stake and exactly how to protect it.
+<br><br>
+<strong>A Win That Means More Than Three Points</strong><br>
+This result isn't just about the scoreline. It's about what it represents — Redeemer's University competing at the highest level of inter-university football and delivering when the pressure is on.<br>
+Every training session. Every early morning run. Every sacrifice made behind the scenes by players, coaches, and the entire RUNSA setup — this result is the reward for all of it.<br>
+RUN came to LeadCity's turf, kept a clean sheet, and left with the victory. That is a big deal.
+<br><br>
+<strong>To the Players, the Staff, and Every Supporter</strong><br>
+To the team — you were outstanding. From the back line to the front, every single player gave everything they had for the RUN badge. That performance deserved exactly what it got.<br>
+To Mara and Jegede — you were the difference today. Remember these moments. This is what it feels like to deliver on the biggest stage.<br>
+To every supporter who travelled, watched, and believed — your energy reached the pitch. Thank you.<br>
+Redeemer's University. On the rise. Unstoppable. 🏆⚽
+`
+      },
+      {
+        title: "From Kickoff to Final Whistle — The RUNSA League Was Unforgettable",
+        category: "Football",
+        image: "pictures/Policy.webp",
+        date: "March 25, 2026",
+        content: `A Tournament. A Journey. A Legacy.
+It’s over. <br/> The dust has settled, the final whistle has blown, and the noise has faded — but the memories? Those will last a long time.
+ <br> The Moments We’ll Never Forget<br>
+Every great tournament has its moments — and the RUNSA League had plenty of them.
+Matches that went down to the wire. Goals that sent the crowd into a frenzy. Upsets that nobody saw coming. Individual performances that turned heads and raised questions about why we hadn’t seen these players sooner. Week after week, the league delivered drama, quality, and competition that kept everyone locked in from the opening round to the very last game.
+This was university football at its finest — and everyone who witnessed it knew it.
+<br><br>
+Congratulations to Ployco FC — Champions <br>
+When the final whistle blew, it was Ployco FC who stood tallest.
+Champions. And well deserved ones at that.
+Ployco FC didn’t just win the RUNSA League — they earned it. Through every round, every tough match, and every moment of pressure, they showed the quality, the resilience, and the hunger of a team that came to win. They are worthy champions, and their name will be remembered in the history of this tournament.
+To every player, every coach, and everyone in the Ployco FC camp — this one is yours. Celebrate it. You earned it. 🎉
+<br><br>
+A Special Thank You to School Management<br>
+One of the highlights of the final was an honour that meant more than words can fully capture — the presence of school management at the final match.
+Their decision to show up wasn’t just symbolic. It was a powerful signal that sport at Redeemer’s University is valued, respected, and supported at the highest level. It added weight, prestige, and a sense of occasion to the final that elevated the entire experience for every player, every supporter, and every organiser in that stadium.<br/>
+On behalf of RUNSA, thank you. Your presence meant everything.
+<br><br>
+To the Committee — This Was Your Work Too<br>
+Behind every great tournament is a team of people nobody sees — the ones planning, coordinating, problem-solving, and pushing through when things get hard.
+To the RUNSA committee and every individual who contributed their time, energy, and belief to making this league a success — this is your moment too. What you built over the course of this tournament was something the entire university community got to enjoy, and that doesn’t happen without your effort and dedication.
+You showed up. You delivered. And it showed.
+<br><br>
+To Every Supporter — You Made It Special<br>
+Tournaments don’t come alive without the people in the stands — and the RUNSA League had supporters who brought the noise every single time.
+Whether you were there for one game or every single fixture, whether you cheered from the sidelines or watched from a distance, your presence and energy made this tournament what it was. Sport is nothing without its people — and Redeemer’s University showed up in a big way.
+Thank you for believing in what RUNSA is building. Thank you for showing that RUN has a sports culture worth celebrating.
+<br><br>
+This Is Only the Beginning<br>
+The RUNSA League 2025 is done. But what it represents — the standard it has set, the talent it has uncovered, the culture it has strengthened — that carries forward.
+To everyone who played a part in making this happen: thank you. From kickoff to the final whistle, it was a privilege to be part of something this special.
+Ployco FC — champions.<br> RUNSA — delivered. RUN — showed out. 🔥
+The league may be over. The legacy is just getting started.
+`
+      },
+      {
+        title: "The Freshers Cup Was Everything",
+        category: "Football",
+        image: "pictures/IMG_7540.webp",
+        date: "",
+        content: `If you missed the Freshers Cup this year, you missed something special. What started as a sporting tournament for incoming students quickly became one of the most electrifying events on the Redeemer’s University calendar — and nobody who was there will be forgetting it anytime soon.
+This was more than a competition. This was a statement.
+
+The Atmosphere Was Unreal
+From the moment the opening whistle blew, it was clear this wasn’t going to be an ordinary event. The grounds were alive. Departments showed up — and showed out — with chants, colours, and energy that could be felt across the entire campus.
+Freshers who had barely known each other for a few weeks were suddenly screaming side by side, jumping in celebration, and consoling each other after tight losses. That’s what sport does. That’s what the Freshers Cup does.
+The crowd didn’t just watch — they participated. Every match had a stadium feel to it, with supporters lining the sidelines and making noise like their lives depended on it. The atmosphere was loud, passionate, and completely infectious.
+
+The Sports Were Fierce
+Across the different disciplines, the competition was tight from start to finish. Whether it was the fast-paced back-and-forth of the basketball courts, the tactical battles on the football pitch, the lightning-quick reflexes at the table tennis tables, or the intensity of the track events — every sport delivered its own brand of drama.
+No discipline felt like a sideshow. Every match mattered, every point was contested, and every venue had its own crowd of passionate supporters willing their department to glory.
+The freshers came prepared. Clearly, a lot of them had been holding back talent that RUN was only just getting to see for the first time.
+<br><br>
+RUNSA Showed Up and Delivered<br/>
+None of this happens without the people behind the scenes — and RUNSA deserves every bit of the praise.
+The organization was seamless. Fixtures ran on schedule, venues were set up properly, and the overall coordination showed what a committed and professional sports body looks like. From registration all the way to the final events, RUNSA held it together and created an experience that freshers will be talking about well into their final year.
+This is exactly the kind of intentional, student-first sports culture that Redeemer’s University deserves — and RUNSA delivered it.
+<br><br>
+What This Means for RUN Sports<br/>
+The Freshers Cup isn’t just a one-time event. It’s a launchpad. The talent spotted, the bonds formed, and the competitive spirit ignited over these past days will feed into departmental teams, school-wide competitions, and the broader RUNSA calendar all year long.
+To every fresher who competed — you’ve already made your mark. To those who came out to support — your energy was felt. And to RUNSA — thank you for building something worth being part of.
+The Freshers Cup 2025 is officially done. The memories, though? Those aren’t going anywhere.
+This is only the beginning. 🔥
+`
+      },
+      {
+        title: "Win a Medal, Earn a Scholarship — RUN’s Sports Scholarship Award Explained",
+        category: "Scholarship",
+        image: "pictures/IMG_7643.webp",
+        date: "",
+        content: `Your Athletic Excellence Deserves to Be Rewarded.
+At Redeemer’s University Nigeria, sport is not just an extracurricular activity — it is a pathway. A pathway to recognition, to opportunity, and now more than ever, to financial reward.
+If you are a student athlete who has represented yourself at a recognised competition and come home with a medal, Redeemer’s University has something for you. The RUN Sports Scholarship Award is the university’s way of saying: we see your sacrifice, and we value what you have achieved.
+<br><br>
+
+What Is the RUN Sports Scholarship Award?<br>
+The RUN Sports Scholarship Award is a merit-based financial reward extended to student athletes at Redeemer’s University who win medals — gold, silver, or bronze — at recognised sporting competitions outside the university.
+It is designed to acknowledge the dedication, discipline, and sacrifice that goes into competing at a high level, while also encouraging more RUN students to pursue excellence in sport beyond the campus.
+Simply put: compete, win, and get rewarded for it.
+<br.<br>
+Who Is Eligible?<br>
+To qualify for the sports scholarship award, a student must:
+        ∙       Be a currently enrolled student at Redeemer’s University Nigeria
+        ∙       Have competed in a recognised sporting competition — national, state, or officially sanctioned inter-university events
+        ∙       Have won a medal — gold, silver, or bronze — at that competition
+        ∙       Be in good academic standing with the university
+The scholarship is open to athletes across all sporting disciplines. Whether you are a sprinter, a footballer, a swimmer, a table tennis player, or a chess champion — if the competition is recognised and you stepped onto that podium, you qualify.
+<br><br>
+What Counts as a Recognised Competition?<br>
+A recognised competition is any officially sanctioned sporting event that is:<br>
+        ∙       Organised or endorsed by a national sports federation<br>
+        ∙       Part of the Nigerian University Games (NUGA) or similar inter-university tournaments<br>
+        ∙       A state or national championship in your discipline<br>
+        ∙       An international competition representing Nigeria or a recognised body<br>
+If you are unsure whether your competition qualifies, reach out to RUNSA directly for clarification before applying.<br>
+<br><br>
+Why This Matters — More Than Just Money<br>
+Yes, the scholarship is a financial reward. But its significance runs deeper than that.
+It validates your sacrifice. Every early morning training session, every competition fee, every bus ride to a venue — the scholarship acknowledges that none of that was in vain.
+It bridges sport and academics. RUN believes that a student who excels on the field can also excel in the classroom. This award is built on that belief — it rewards athletes who carry the university’s name with pride while maintaining their academic responsibilities.
+It builds a culture of excellence. When student athletes are rewarded for winning medals, it inspires others to pursue sport seriously. Over time, this creates a campus-wide culture where athletic achievement is celebrated at the same level as academic achievement.
+It puts RUN on the map. Every medal won by a RUN student at a national or international competition is a flag planted for this university. The scholarship is how RUN invests back into the athletes who carry its name beyond campus borders.
+<br><br>
+A Message to Every Student Athlete at RUN<br>
+You are training. You are competing. You are sacrificing time, energy, and comfort to pursue excellence in your sport. Redeemer’s University sees that — and this scholarship exists because of it.
+If you have a medal sitting at home from a competition that nobody at your university knows about, now is the time to speak up. You earned that podium finish. You deserve to be recognised for it.
+And if you haven’t won yet — let this be your motivation. The next competition you enter, the next final you qualify for, the next race you run — there is now something waiting for you on the other side of that victory.
+Train hard. Compete smart. Win medals. Claim your reward. 🏅
+<br><br>
+Final Word<Br>
+The RUN Sports Scholarship Award is one of the most exciting initiatives in Redeemer’s University’s growing sports culture. It is a clear sign that this university is serious about building student athletes who are excellent in both sport and academics.
+Your medal is not just a memory. At RUN, it is currency.
+Go win. 
+`
+      }
+    ];
+
+    // 2. LOGIC TO READ THE URL AND LOAD CONTENT
+    async function loadNews() {
+      const params = new URLSearchParams(window.location.search);
+      const fid = params.get('fid'); // Firestore article id
+      const id = params.get('id');   // Static article index
+
+      // Firestore article has priority
+      if (fid) {
+        try {
+          const mod = await import('./js/public-renderers.js');
+          await mod.loadBlogArticle(fid);
+        } catch (e) {
+          document.getElementById('article-title').innerText = 'Article Not Found';
+          document.getElementById('article-content').innerHTML = "<a href='index.html'>Click here to go back.</a>";
+        }
+        document.body.classList.add('loaded');
+        setTimeout(() => { document.getElementById('hero-section').classList.add('active'); }, 100);
+        return;
+      }
+
+      // If static ID exists and is valid
+      if (id !== null && newsDatabase[id]) {
+        const data = newsDatabase[id];
+
+        // Inject data into the HTML
+        document.getElementById('article-title').innerText = data.title;
+        document.getElementById('article-cat').innerText = data.category;
+        document.getElementById('article-img').src = data.image;
+        document.getElementById('article-date').innerText = data.date;
+        document.getElementById('article-content').innerHTML = data.content;
+        
+        // Change page title
+        document.title = data.title + " | RUNSA News";
+      } else {
+        // If news not found
+        document.getElementById('article-title').innerText = "Article Not Found";
+        document.getElementById('article-content').innerHTML = "<a href='index.html'>Click here to go back.</a>";
+      }
+
+      // Add "Mind Blowing" entrance
+      document.body.classList.add('loaded');
+      setTimeout(() => {
+        document.getElementById('hero-section').classList.add('active');
+      }, 100);
+    }
+
+    // 3. SCROLL PROGRESS BAR LOGIC
+    window.onscroll = function() {
+      let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      let scrolled = (winScroll / height) * 100;
+      document.getElementById("scrollBar").style.width = scrolled + "%";
+    };
+
+    // Run the load function
+    window.onload = loadNews;
+
+    document.getElementById('mobile-menu')?.addEventListener('click', () => {
+      document.getElementById('nav-list').classList.toggle('active');
+    });
+  </script>
+<script>
+// Keep broken or unavailable image URLs from leaving empty cards.
+document.addEventListener('error',function(e){const img=e.target;if(img instanceof HTMLImageElement && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}},true);
+document.querySelectorAll('img').forEach(img=>{if(img.complete && img.naturalWidth===0 && img.getAttribute('src') && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}img.decoding='async';if(!img.hasAttribute('loading')&&!img.closest('header,nav,#sports-intro,.hero'))img.loading='lazy';});
+</script>
+</body>
+</html>

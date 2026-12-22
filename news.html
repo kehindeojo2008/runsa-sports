@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latest News | RUNSA Sports</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+    
+    <style> 
+    /* ── VARIABLE DEFINITIONS ── */
+    :root {
+      --navy: #002147;
+      --navy-dark: #00152e;
+      --gold: #C9A84C;
+      --gold-light: #D4AF37;
+      --white: #FFFFFF;
+      --off-white: #F8F9FA;
+      --transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    /* ── GLOBAL STYLES ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body { 
+        font-family: 'Barlow', sans-serif; 
+        background-color: var(--off-white); 
+        color: var(--navy);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+        background: var(--navy);
+        padding: 0 5%;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        border-bottom: 3px solid var(--gold);
+    }
+
+    .logo { 
+        font-family: 'Bebas Neue'; 
+        font-size: 1.8rem; 
+        color: var(--white); 
+        text-decoration: none; 
+        letter-spacing: 1px;
+    }
+
+    .back-link {
+        color: var(--gold);
+        text-decoration: none;
+        font-family: 'Barlow Condensed';
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 14px;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .back-link:hover {
+        color: var(--white);
+        transform: translateX(-5px);
+    }
+
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img { height: 50px; width: auto; }
+    .nav-logo span { font-family: 'Bebas Neue'; color: var(--white); font-size: 1.5rem; letter-spacing: 1px; }
+    .nav-links { display: flex; list-style: none; gap: 22px; margin: 0; padding: 0; }
+    .nav-links a {
+      color: var(--white); text-decoration: none; font-family: 'Barlow Condensed';
+      font-weight: 600; text-transform: uppercase; font-size: 14px;
+      letter-spacing: 1px; transition: 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .menu-toggle { display: none; color: var(--white); font-size: 26px; cursor: pointer; background: none; border: 0; }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-logo span { display: inline; font-size: 1.1rem; }
+      .nav-links {
+        position: fixed; top: 80px; left: -100%; width: 100%;
+        height: calc(100vh - 80px); background: var(--navy);
+        flex-direction: column; align-items: center; padding-top: 50px;
+        transition: 0.5s; z-index: 999;
+      }
+      .nav-links.active { left: 0; }
+      .menu-toggle { display: block; }
+    }
+
+    /* ── SECTION STYLING ── */
+    section { padding: 80px 8%; }
+
+    .section-header { 
+        margin-bottom: 60px; 
+        border-left: 5px solid var(--gold);
+        padding-left: 25px;
+    }
+
+    .tag { 
+        color: var(--gold); 
+        font-family: 'Barlow Condensed'; 
+        font-weight: 700; 
+        letter-spacing: 4px; 
+        text-transform: uppercase;
+        font-size: 14px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .title { 
+        font-family: 'Bebas Neue'; 
+        font-size: clamp(2.5rem, 5vw, 4rem); 
+        color: var(--navy); 
+        line-height: 1;
+    }
+
+    .divider { 
+        width: 80px; 
+        height: 4px; 
+        background: var(--gold); 
+        margin: 20px 0; 
+        border-radius: 2px;
+    }
+
+    /* ── NEWS GRID ── */
+    .news-grid {
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+      gap: 40px;
+    }
+
+    .news-card {
+      background: var(--white); 
+      border-radius: 15px; 
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0,33,71,0.05); 
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0,33,71,0.05);
+    }
+
+    .news-card:hover { 
+        transform: translateY(-15px); 
+        box-shadow: 0 30px 60px rgba(0,33,71,0.15);
+        border-color: var(--gold);
+    }
+
+    /* Image Container */
+    .news-img-box { 
+        height: 250px; 
+        width: 100%; 
+        overflow: hidden; 
+        position: relative;
+    }
+
+    .news-img-box img { 
+        width: 100%; 
+        height: 100%; 
+        object-fit: cover; 
+        transition: transform 1s ease; 
+    }
+
+    .news-card:hover .news-img-box img { 
+        transform: scale(1.1) rotate(1deg); 
+    }
+
+    /* Category Tag on Image */
+    .news-cat-overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: var(--gold);
+        color: var(--navy);
+        padding: 5px 15px;
+        font-family: 'Barlow Condensed';
+        font-weight: 800;
+        font-size: 12px;
+        text-transform: uppercase;
+        border-radius: 4px;
+        z-index: 2;
+    }
+
+    /* Card Body */
+    .news-body { padding: 30px; flex-grow: 1; display: flex; flex-direction: column; }
+
+    .news-title { 
+        font-family: 'Barlow Condensed', sans-serif; 
+        font-size: 24px; 
+        color: var(--navy); 
+        margin-bottom: 15px;
+        line-height: 1.2;
+        transition: color 0.3s;
+    }
+
+    .news-card:hover .news-title {
+        color: var(--gold-dark);
+    }
+
+    .news-body p {
+        color: #555;
+        font-size: 15px;
+        margin-bottom: 20px;
+    }
+
+    .read-more {
+        margin-top: auto;
+        color: var(--navy);
+        font-weight: 700;
+        font-family: 'Barlow Condensed';
+        text-transform: uppercase;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .read-more::after {
+        content: '→';
+        transition: transform 0.3s;
+    }
+
+    .news-card:hover .read-more::after {
+        transform: translateX(5px);
+    }
+
+    /* ── ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer {
+  background: #00152e; /* Navy Dark */
+  color: white;
+  padding: 80px 8% 30px;
+  border-top: 4px solid var(--gold);
+  margin-top: 0; /* Adjust if needed */
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 60px;
+  margin-bottom: 50px;
+}
+
+.footer-brand h2 {
+  font-family: 'Bebas Neue';
+  font-size: 2.5rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.footer-brand p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 15px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.footer-links h4, .footer-contact h4 {
+  font-family: 'Bebas Neue';
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.footer-links ul {
+  list-style: none;
+}
+
+.footer-links ul li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+  transform: translateX(8px);
+}
+
+.footer-contact p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 30px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 992px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  footer {
+    padding: 60px 5% 30px;
+  }
+}
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        section { padding: 60px 20px; }
+        .title { font-size: 2rem; }
+    }
+    </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo">
+    <span>RUNSA SPORTS</span>
+  </a>
+  <button class="menu-toggle" id="mobile-menu" aria-label="Toggle menu">☰</button>
+  <ul class="nav-links" id="nav-list">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="fixtures.html">Fixtures</a></li>
+    <li><a href="index.html#athletes">Athletes</a></li>
+    <li><a href="photos.html">Gallery</a></li>
+    <li><a href="index.html#scholarship">Scholarship</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="news" class="reveal">
+  <div class="section-header">
+    <p class="tag">University Highlights</p>
+    <h2 class="title">Latest Sports News</h2>
+    <div class="divider"></div>
+  </div>
+
+<div class="news-grid">
+  <!-- News Card 0 - LATEST -->
+  <a href="blog.html?id=0" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <span class="news-cat-overlay">Football</span>
+      <img src="pictures/leadcity-vs-run-fulltime.webp" alt="LeadCity 0 - 1 Redeemer's University">
+    </div>
+    <div class="news-body">
+      <h3 class="news-title">Full Time. Job Done. Redeemer's University Win.</h3>
+      <p>LeadCity University 0 — 1 Redeemer's University. The final whistle has blown. The result is confirmed. In a hard-fought encounter, the RUN boys held their nerve and struck when it mattered most...</p>
+      <span class="read-more">Read Full Story</span>
+    </div>
+  </a>
+
+  <!-- News Card 1 -->
+  <a href="blog.html?id=1" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <span class="news-cat-overlay">Football</span>
+      <img src="pictures/Policy.webp" alt="News 1">
+    </div>
+    <div class="news-body">
+      <h3 class="news-title">From Kickoff to Final Whistle — The RUNSA League Was Unforgettable</h3>
+      <p>A Tournament. A Journey. A Legacy.
+It’s over. The dust has settled, the final whistle has blown, and the noise has faded — but the memories? Those will last a long time...</p>
+      <span class="read-more">Read Full Story</span>
+    </div>
+  </a>
+
+  <!-- News Card 2 -->
+  <a href="blog.html?id=2" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <span class="news-cat-overlay">Football</span>
+      <img src="pictures/IMG_7540.webp" alt="News 2">
+    </div>
+    <div class="news-body">
+      <h3 class="news-title">The Freshers Cup Was Everything</h3>
+      <p>If you missed the Freshers Cup this year, you missed something special. What started as a sporting tournament for incoming students quickly became one of the most electrifying events on the Redeemer’s University calendar — and nobody who was there will be forgetting it anytime soon...</p>
+      <span class="read-more">Read Full Story</span>
+    </div>
+  </a>
+
+  <!-- News Card 3 -->
+  <a href="blog.html?id=3" class="news-card" style="text-decoration: none; color: inherit;">
+    <div class="news-img-box">
+      <span class="news-cat-overlay">Scholarship</span>
+      <img src="pictures/IMG_7643.webp" alt="News 3">
+    </div>
+    <div class="news-body">
+      <h3 class="news-title">Win a Medal, Earn a Scholarship — RUN’s Sports Scholarship Award Explained</h3>
+      <p>Your Athletic Excellence Deserves to Be Rewarded.
+At Redeemer’s University Nigeria, sport is not just an extracurricular activity — it is a pathway. A pathway to recognition, to opportunity, and now more than ever, to financial reward...</p>
+      <span class="read-more">Read Full Story</span>
+    </div>
+  </a>
+</div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <!-- Brand Column -->
+    <div class="footer-brand">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="pictures/runsa%20logo.webp" alt="RUNSA Logo" style="height:48px; width:auto;">
+        <h2 style="margin:0;">RUNSA SPORTS</h2>
+      </div>
+      <p>The official home of sports at Redeemer's University. We are dedicated to building a legacy of excellence, integrity, and athletic dominance across all competitions.</p>
+      <div style="margin-top: 25px;">
+        <!-- Placeholder for Social Icons if needed -->
+        
+      </div>
+    </div>
+
+    <!-- Quick Links Column -->
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="news.html">Latest News</a></li>
+        <li><a href="photos.html">Gallery</a></li>
+        <li><a href="fixtures.html">Game Schedule</a></li>
+        <li><a href="index.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact Info Column -->
+    <div class="footer-contact">
+      <h4>Get in Touch</h4>
+      <p>📍 Sports Directorate, Redeemer's University, Ede.</p>
+      <p>📧 runsa@run.edu.ng</p>
+      <p>📞 +2347019481550</p>
+      <p>⏰ Mon - Fri: 8:00 AM - 5:00 PM</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2026 Redeemer's University Sports Association. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script>
+    // Reveal Animation on Scroll
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.getElementById('mobile-menu')?.addEventListener('click', () => {
+        document.getElementById('nav-list').classList.toggle('active');
+    });
+</script>
+
+<script type="module">
+  import { loadNewsForNewsPage } from './js/public-renderers.js';
+  loadNewsForNewsPage('.news-grid');
+</script>
+<script>
+// Keep broken or unavailable image URLs from leaving empty cards.
+document.addEventListener('error',function(e){const img=e.target;if(img instanceof HTMLImageElement && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}},true);
+document.querySelectorAll('img').forEach(img=>{if(img.complete && img.naturalWidth===0 && img.getAttribute('src') && !img.dataset.fallback){img.dataset.fallback='1';img.src='pictures/team-placeholder.webp';}img.decoding='async';if(!img.hasAttribute('loading')&&!img.closest('header,nav,#sports-intro,.hero'))img.loading='lazy';});
+</script>
+</body>
+</html>
