@@ -670,34 +670,10 @@ footer {
       100% { transform: scale(1); opacity: 1; }
     }
   
-    #sports-intro[hidden]{display:none!important}
-    #sports-intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(ellipse at center,#123d66 0%,#00152e 72%);color:white;opacity:1;transition:opacity .35s ease;pointer-events:none}
-    #sports-intro .intro-brand{display:flex;align-items:center;gap:clamp(12px,3vw,30px);animation:intro-arrive .75s ease both;font:900 clamp(34px,7vw,100px)/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em}
-    #sports-intro img{width:clamp(70px,13vw,155px);height:clamp(70px,13vw,155px);object-fit:contain}
-    #sports-intro b{color:#d4af37}
-    #sports-intro .intro-line{height:3px;width:min(65vw,440px);background:#d4af37;transform-origin:left;animation:intro-line 1.3s ease both}
-    #sports-intro.intro-exit{opacity:0}
-    @keyframes intro-arrive{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes intro-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-    @media(prefers-reduced-motion:reduce){#sports-intro{display:none!important}}
+    /* RUNSA intro overlay removed: in-page navbar navigation stays immediate. */
 </style>
 </head>
 <body>
-<!-- Intro shown on each page load; never blocks the page if JavaScript is disabled. -->
-<div id="sports-intro" aria-hidden="true" hidden>
-  <div class="intro-brand"><img src="pictures/runsa%20logo.webp" alt="" fetchpriority="high"><span>RUNSA <b>SPORTS</b></span></div>
-  <div class="intro-line"></div>
-</div>
-<script>
-(function(){
-  const intro=document.getElementById('sports-intro');
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  intro.hidden=false;
-  setTimeout(()=>{intro.classList.add('intro-exit');setTimeout(()=>intro.remove(),400);},1600);
-})();
-</script>
-
-
 <!-- NAVIGATION -->
 <nav>
   <div class="nav-logo">
