@@ -438,7 +438,8 @@
                   <option value="live">Live</option>
                 </select>
               </div>
-              <div class="full"><label>Matchup</label><input type="text" id="fixtures-matchup" placeholder="100 Level vs 300 Level" required /></div>
+              <div><label for="fixtures-home">Home team name</label><input type="text" id="fixtures-home" placeholder="Home team" required /></div>
+              <div><label for="fixtures-away">Away team name</label><input type="text" id="fixtures-away" placeholder="Away team" required /></div>
               <div><label>Date (display text)</label><input type="text" id="fixtures-date" placeholder="25/04/2026" required /></div>
               <div><label>Time (display text)</label><input type="text" id="fixtures-time" placeholder="2:00 PM" required /></div>
               <div><label>Start date &amp; time (for live status)</label>
@@ -1388,7 +1389,9 @@ fixturesForm.addEventListener('submit', async (e) => {
     const data = {
       sport: $('fixtures-sport').value,
       status: $('fixtures-status').value,
-      matchup: $('fixtures-matchup').value.trim(),
+      homeTeam: $('fixtures-home').value.trim(),
+      awayTeam: $('fixtures-away').value.trim(),
+      matchup: $('fixtures-home').value.trim()+' vs '+$('fixtures-away').value.trim(),
       date: $('fixtures-date').value.trim(),
       time: $('fixtures-time').value.trim(),
       venue: $('fixtures-venue').value.trim(),
@@ -1436,7 +1439,9 @@ function editFixture(it) {
   $('fixtures-id').value = it.id;
   $('fixtures-sport').value = it.sport || 'Football';
   $('fixtures-status').value = it.status || 'upcoming';
-  $('fixtures-matchup').value = it.matchup || '';
+  const teams = (it.matchup || '').split(/\s+vs\s+/i);
+  $('fixtures-home').value = it.homeTeam || teams[0] || '';
+  $('fixtures-away').value = it.awayTeam || teams[1] || '';
   $('fixtures-date').value = it.date || '';
   $('fixtures-time').value = it.time || '';
   $('fixtures-venue').value = it.venue || '';
