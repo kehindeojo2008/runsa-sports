@@ -279,6 +279,8 @@
 
   <div class="layout">
     <nav class="sidebar">
+      <a data-section="pending-directors">Pending Sport Directors</a>
+      <a data-section="approved-directors">Approved Sport Directors</a>
       <a data-section="news" class="active">News & Announcements</a>
       <a data-section="bigmatch">Next Big Match</a>
       <a data-section="results">Match Results</a>
@@ -291,7 +293,8 @@
     </nav>
 
     <main class="main">
-      <section id="director-approvals" class="card"><h2>Sport director registrations</h2><p class="section-sub">Approve a director before they can access the portal.</p><div id="director-approval-list">Loading…</div><h3 style="margin-top:24px">Approved sport directors</h3><div id="approved-director-list">Loading…</div></section>
+      <section id="section-pending-directors" class="section card"><h2>Pending sport directors</h2><p class="section-sub">Review registrations before granting portal access.</p><div id="director-approval-list">Loading…</div></section>
+      <section id="section-approved-directors" class="section card"><h2>Approved sport directors</h2><div id="approved-director-list">Loading…</div></section>
       <section id="moderation" class="card"><h2>Pending submissions</h2><div id="pending-list"></div></section>
 
       <!-- ── NEWS ── -->
@@ -756,8 +759,8 @@ const updateDirectorFields=()=>{
  show('sub-away-score-field',isResult);
  $('sub-home-score').required=isResult;
  $('sub-away-score').required=isResult;
- show('sub-home-logo-field',false);
- show('sub-away-logo-field',false);
+ show('sub-home-logo-field',isFixture||isResult);
+ show('sub-away-logo-field',isFixture||isResult);
  show('sub-track-event-field',isTrack);
  $('sub-track-event').required=isTrack;
  show('sub-track-category-field',isTrack);
@@ -1068,12 +1071,12 @@ $('submission-form').onsubmit=async e=>{
    const homeTeam=val('sub-home'),awayTeam=val('sub-away');
    if(!homeTeam||!awayTeam||!val('sub-date'))throw Error('Enter both teams and a date.');
    validateSlot();
-   data={...existing,category,sport:category,date:val('sub-date'),homeTeam,awayTeam,venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),matchup:homeTeam+' vs '+awayTeam,status:existing.status||'upcoming',createdAt};
-   delete data.title; delete data.summary; delete data.caption; delete data.image; delete data.homeLogo; delete data.awayLogo;
+   data={...existing,category,sport:category,date:val('sub-date'),homeTeam,awayTeam,venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),matchup:homeTeam+' vs '+awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),status:existing.status||'upcoming',createdAt};
+   delete data.title; delete data.summary; delete data.caption; delete data.image;
   }else if(kind==='gallery')data={...existing,title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),caption:val('sub-summary'),image,createdAt};
   else if(kind==='results'){
    if(!val('sub-home')||!val('sub-away')||!val('sub-date'))throw Error('Enter both teams and a date.');
-   data={...existing,sport:category,date:val('sub-date'),home:val('sub-home'),away:val('sub-away'),homeScore:$('sub-home-score').value,awayScore:$('sub-away-score').value,venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
+   data={...existing,sport:category,date:val('sub-date'),home:val('sub-home'),away:val('sub-away'),homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),homeScore:$('sub-home-score').value,awayScore:$('sub-away-score').value,venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
   }else if(kind==='track_fixtures'){
    validateSlot();
    data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,status:$('sub-track-status').value,date:val('sub-date'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),venue:val('sub-venue'),notes:val('sub-notes'),createdAt};
