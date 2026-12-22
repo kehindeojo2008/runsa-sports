@@ -116,6 +116,8 @@
     }
 
     /* ── FIXTURES GRID ── */
+    .empty-msg { text-align: center; padding: 42px 20px; color: #536273; font-weight: 600; }
+    .empty-msg[hidden] { display: none; }
     .fixtures-container {
       padding: 60px 8%;
       max-width: 1200px;
@@ -358,6 +360,7 @@
   <section class="fixtures-container">
     <!-- Match cards are loaded from Firestore via the admin panel. -->
   </section>
+  <p id="fixtures-empty-msg" class="empty-msg" role="status" hidden>No fixtures or results are available at the moment. Please check back later.</p>
 
   <!-- TRACK & FIELD RESULTS (shown on All Sports + Athletics, hidden on Football/Basketball/Volleyball) -->
   <section class="track-results-section" id="track-results-section">
@@ -479,6 +482,9 @@
   (async () => {
     await loadResultsForFixturesPage('.fixtures-container');
     await loadFixtureCards('.fixtures-container');
+    const fixtureContainer = document.querySelector('.fixtures-container');
+    const emptyMessage = document.getElementById('fixtures-empty-msg');
+    if (emptyMessage) emptyMessage.hidden = !!(fixtureContainer && fixtureContainer.querySelector('.match-card'));
     await loadTrackResultsForFixturesPage('#track-results-grid');
     loadNextBigMatch();
     startFixtureLiveTicker();
