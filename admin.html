@@ -247,7 +247,7 @@
     <label id="sub-notes-field" class="full" hidden>Notes <textarea id="sub-notes"></textarea></label>
     <label id="sub-image-field" class="full">Image <input id="sub-image" type="file" accept="image/*" multiple><small>For pictures, select multiple files. Each requires approval.</small></label>
     <label id="sub-url-field" class="full">Or image URL <input id="sub-url" type="url"></label>
-    <button class="btn btn-primary">Submit for approval</button><p id="sub-status" class="full"></p>
+    <button type="submit" class="btn btn-primary">Submit for approval</button><p id="sub-status" class="full"></p>
     <button id="sub-cancel-edit" type="button" class="btn btn-secondary full" hidden>Cancel edit</button>
   </form>
   <section id="director-score-panel" class="card director-score-panel" hidden>
@@ -740,7 +740,7 @@ const updateDirectorFields=()=>{
  const isTrackResult=kind==='track_results';
  const isImage=kind==='news'||isGallery;
  const reservesSlot=isFixture||isTrackEvent;
- const show=(id,visible)=>$(id).hidden=!visible;
+ const show=(id,visible)=>{const field=$(id);field.hidden=!visible;field.querySelectorAll('input, select, textarea').forEach(control=>{control.disabled=!visible;});};
  show('sub-title-field',kind==='news'||isGallery);
  $('sub-title').required=kind==='news'||isGallery;
  show('sub-category-field',!isGallery&&!isTrack);
