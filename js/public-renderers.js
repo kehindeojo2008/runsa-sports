@@ -161,7 +161,6 @@ export async function loadFixtureCards(containerSelector) {
   // Remove the "No matches added yet" placeholder once real fixtures exist.
   const emptyMsg = document.getElementById('fixtures-empty-msg');
   if (emptyMsg) emptyMsg.remove();
-  const placeholder = 'pictures/team-placeholder.webp';
   const frag = document.createDocumentFragment();
   items.forEach(it => {
     const sportKey = (it.sport||'').toLowerCase().split(' ').pop();
@@ -176,11 +175,11 @@ export async function loadFixtureCards(containerSelector) {
     const matchup = (it.matchup||'').split(/\s+vs\s+/i);
     const home = matchup[0] || it.matchup || '';
     const away = matchup[1] || '';
-    const homeLogo = it.homeLogo || placeholder;
-    const awayLogo = it.awayLogo || placeholder;
+    const homeImage = it.homeLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.homeLogo)}" alt="">` : '';
+    const awayImage = it.awayLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.awayLogo)}" alt="">` : '';
     card.innerHTML = `
       <div class="team">
-        <img loading="lazy" decoding="async" src="${escapeHtml(homeLogo)}" alt="" onerror="this.src='${placeholder}'">
+        ${homeImage}
         <h3>${escapeHtml(home)}</h3>
       </div>
       <div class="match-info">
@@ -191,7 +190,7 @@ export async function loadFixtureCards(containerSelector) {
         <span class="status ${status}" data-status-pill>${statusPillText(status)}</span>
       </div>
       <div class="team">
-        <img loading="lazy" decoding="async" src="${escapeHtml(awayLogo)}" alt="" onerror="this.src='${placeholder}'">
+        ${awayImage}
         <h3>${escapeHtml(away)}</h3>
       </div>`;
     frag.appendChild(card);
@@ -208,18 +207,17 @@ export async function loadResultsForFixturesPage(containerSelector) {
   if (!items.length) return;
   const emptyMsg = document.getElementById('fixtures-empty-msg');
   if (emptyMsg) emptyMsg.remove();
-  const placeholder = 'pictures/team-placeholder.webp';
   const frag = document.createDocumentFragment();
   items.forEach(it => {
     const sportKey = (it.sport||'').toLowerCase().split(' ').pop();
     const card = document.createElement('div');
     card.className = 'match-card reveal';
     card.dataset.sport = sportKey;
-    const homeLogo = it.homeLogo || placeholder;
-    const awayLogo = it.awayLogo || placeholder;
+    const homeImage = it.homeLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.homeLogo)}" alt="">` : '';
+    const awayImage = it.awayLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.awayLogo)}" alt="">` : '';
     card.innerHTML = `
       <div class="team">
-        <img loading="lazy" decoding="async" src="${homeLogo}" alt="" onerror="this.src='${placeholder}'">
+        ${homeImage}
         <h3>${escapeHtml(it.home||'')}</h3>
       </div>
       <div class="match-info">
@@ -229,7 +227,7 @@ export async function loadResultsForFixturesPage(containerSelector) {
         <span class="status" style="background:#0a2540; color:#fff; padding:4px 10px; border-radius:6px; font-size:12px;">FULL TIME</span>
       </div>
       <div class="team">
-        <img loading="lazy" decoding="async" src="${awayLogo}" alt="" onerror="this.src='${placeholder}'">
+        ${awayImage}
         <h3>${escapeHtml(it.away||'')}</h3>
       </div>`;
     frag.appendChild(card);
