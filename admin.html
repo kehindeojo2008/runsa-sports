@@ -1036,14 +1036,14 @@ $('submission-form').onsubmit=async e=>{
   const existing=directorEditRecord?.data||{};
   const image=files[0]?await compressImage(files[0]):val('sub-url')||existing.image||'';
   if((kind==='news'||kind==='gallery')&&!image)throw Error('Please add an image.');
-  if(image&&!image.startsWith('https://')&&!image.startsWith('data:image/webp;base64,'))throw Error('Use an HTTPS image URL or upload a picture.');
+  if(image&&!image.startsWith('https://')&&!image.startsWith('data:'))throw Error('Use an HTTPS image URL or upload a picture.');
   const category=kind==='gallery'?$('sub-gallery-category').value:kind.startsWith('track_')?$('sub-track-category').value:val('sub-category');
   const validateSlot=()=>{
    if(!/^\d{4}-\d{2}-\d{2}$/.test(val('sub-date'))||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val('sub-time'))||!val('sub-venue'))throw Error('Choose a date, start time, and venue for this event.');
   };
   const getTeamPicture=async(fileId,urlId,existingValue='')=>{
    const file=$(fileId).files[0];const picture=file?await compressImage(file):val(urlId)||existingValue||'';
-   if(picture&&!picture.startsWith('https://')&&!picture.startsWith('data:image/webp;base64,'))throw Error('Use an HTTPS team picture URL or upload a picture.');
+   if(picture&&!picture.startsWith('https://')&&!picture.startsWith('data:'))throw Error('Use an HTTPS team picture URL or upload a picture.');
    return picture;
   };
   const createdAt=existing.createdAt||serverTimestamp();
