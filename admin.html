@@ -1164,9 +1164,17 @@ async function fetchCollection(name, orderField='createdAt', dir='desc') {
   }
 }
 async function deleteItem(name, id, refresh) {
-  if (!confirm('Delete this item? This cannot be undone.')) return;
-  try { await deleteDoc(doc(db, name, id)); toast('Deleted'); refresh(); }
-  catch (e) { toast(e.message, 'error'); }
+  const label = name === 'news' ? 'article' : 'item';
+  if (!confirm(`Delete this ${label}? This cannot be undone.`)) return;
+  try {
+    await deleteDoc(doc(db, name, id));
+    // Clear the editor if the article currently being edited was deleted.
+    if (name === 'news' && $('news-id').value === id) resetNewsForm();
+    await refresh();
+    toast(name === 'news' ? 'Article deleted' : 'Deleted');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
 }
 
 // ── NEWS ──
