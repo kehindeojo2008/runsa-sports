@@ -177,6 +177,18 @@ export async function loadFixtureCards(containerSelector) {
     const away = it.awayTeam || it.away || matchup[1] || '';
     const homeImage = it.homeLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.homeLogo)}" alt="">` : '';
     const awayImage = it.awayLogo ? `<img loading="lazy" decoding="async" src="${escapeHtml(it.awayLogo)}" alt="">` : '';
+    if (it.event && !it.homeTeam && !it.awayTeam) {
+      card.classList.add('single-event');
+      card.innerHTML = `
+        <div class="team" style="grid-column:1 / -1;grid-row:1"><h3>${escapeHtml(it.event)}</h3></div>
+        <div class="match-info" style="grid-column:1 / -1;grid-row:2">
+          <span class="match-time">${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}${it.endTime?' – '+escapeHtml(it.endTime):''}</span>
+          <span class="match-venue">${escapeHtml(it.venue||'')}</span><br>
+          <span class="status ${status}" data-status-pill>${statusPillText(status)}</span>
+        </div>`;
+      frag.appendChild(card);
+      return;
+    }
     card.innerHTML = `
       <div class="team">
         ${homeImage}
