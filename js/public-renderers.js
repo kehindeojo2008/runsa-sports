@@ -183,7 +183,7 @@ export async function loadFixtureCards(containerSelector) {
         <h3>${escapeHtml(home)}</h3>
       </div>
       <div class="match-info">
-        <div class="vs-circle">VS</div>
+        ${(it.homeLogo || it.awayLogo) ? '<div class="vs-circle">VS</div>' : ''}
         ${hasScore?`<strong class="match-score">${escapeHtml(it.homeScore??'—')} : ${escapeHtml(it.awayScore??'—')}</strong>`:''}
         <span class="match-time">${escapeHtml(it.date||'')} ${escapeHtml(it.time||'')}</span>
         <span class="match-venue">${escapeHtml(it.venue||'')}</span><br>
@@ -221,7 +221,7 @@ export async function loadResultsForFixturesPage(containerSelector) {
         <h3>${escapeHtml(it.home||'')}</h3>
       </div>
       <div class="match-info">
-        <div class="vs-circle">FT</div>
+        ${(it.homeLogo || it.awayLogo) ? '<div class="vs-circle">FT</div>' : ''}
         <span class="match-time">${escapeHtml(it.homeScore)} : ${escapeHtml(it.awayScore)}</span>
         <span class="match-venue">${escapeHtml(it.venue||it.date||'')}</span><br>
         <span class="status" style="background:#0a2540; color:#fff; padding:4px 10px; border-radius:6px; font-size:12px;">FULL TIME</span>
