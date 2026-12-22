@@ -404,7 +404,7 @@
                 <input type="url" id="results-awaylogo-image-url" placeholder="…or paste a logo URL" style="margin-top:6px;" />
                 <img class="img-preview" id="results-awaylogo-image-preview" />
               </div>
-              <div class="full"><label>Venue (optional)</label><input type="text" id="results-venue" /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="results-venue" list="fixture-venues" placeholder="Select or type a venue" /></div>
               <div class="full"><label>Notes (optional, e.g. scorers)</label><textarea id="results-notes" rows="2"></textarea></div>
             </div>
             <div class="btn-row">
@@ -504,7 +504,7 @@
               </div>
               <div><label>Date (display)</label><input type="text" id="trackfix-date" placeholder="April 30, 2026" required /></div>
               <div><label>Time</label><input type="text" id="trackfix-time" placeholder="10:00 AM" required /></div>
-              <div class="full"><label>Venue (optional)</label><input type="text" id="trackfix-venue" placeholder="University Stadium" /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="trackfix-venue" list="fixture-venues" placeholder="Select or type a venue" placeholder="University Stadium" /></div>
               <div class="full"><label>Notes (optional)</label><textarea id="trackfix-notes" rows="2" placeholder="Heats, qualifiers, etc."></textarea></div>
             </div>
             <div class="btn-row">
@@ -536,7 +536,7 @@
                 </select>
               </div>
               <div><label>Date (display)</label><input type="text" id="trackres-date" placeholder="April 26, 2026" required /></div>
-              <div class="full"><label>Venue (optional)</label><input type="text" id="trackres-venue" placeholder="University Stadium" /></div>
+              <div class="full"><label>Venue (optional)</label><input type="text" id="trackres-venue" list="fixture-venues" placeholder="Select or type a venue" placeholder="University Stadium" /></div>
 
               <div><label>🥇 1st place — Athlete</label><input type="text" id="trackres-first" placeholder="Athlete name" required /></div>
               <div><label>🥇 1st — Faculty / Time / Distance</label><input type="text" id="trackres-firstmark" placeholder="Faculty of Law · 11.42s" required /></div>
@@ -1296,7 +1296,44 @@ function showBlogPreview(it) {
           <h1>${escapeHtml(it.title || '')}</h1><p>${escapeHtml(it.date || '')}</p>
         </div>
       </header><article>${it.content || ''}</article>
-    <datalist id="fixture-venues"><option value="RUN SPORT COMPLEX"></option><option value="BASKETBALL COURT"></option><option value="VOLLEYBALL COURT"></option><option value="TENNIS COURT"></option></datalist>
+    <datalist id="fixture-venues"><option value="RUN SPORT COMPLEX"></option><option value="BASKETBALL COURT"></option><option value="VOLLEYBALL COURT"></option><option value="TENNIS COURT"></option><option value="Other"></option></datalist>
+
+<!-- Venue picker: choose a preset or enter a custom venue. -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const venues=['RUN SPORT COMPLEX','BASKETBALL COURT','VOLLEYBALL COURT','TENNIS COURT'];
+  for(const id of ['sub-venue','fixtures-venue','results-venue','trackfix-venue','trackres-venue']){
+    const input=document.getElementById(id);
+    if(!input) continue;
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','Choose venue');
+    select.style.cssText='width:100%;margin-bottom:8px;';
+    select.add(new Option('Select a venue',''));
+    venues.forEach(v=>select.add(new Option(v,v)));
+    select.add(new Option('Other (type a venue)','Other'));
+    input.removeAttribute('list');
+    input.placeholder='Type a custom venue';
+    input.parentNode.insertBefore(select,input);
+    const sync=()=>{
+      const value=input.value.trim();
+      select.value=venues.includes(value)?value:(value?'Other':'');
+      input.hidden=select.value!=='Other';
+    };
+    select.addEventListener('change',()=>{
+      input.value=select.value==='Other'?'':select.value;
+      input.hidden=select.value!=='Other';
+      if(select.value==='Other')input.focus();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    input.addEventListener('input',()=>{if(!input.hidden) return;sync();});
+    if(input.form)input.form.addEventListener('reset',()=>setTimeout(sync,0));
+    // Keep the picker in sync when an existing record is loaded for editing.
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    Object.defineProperty(input,'value',{configurable:true,get(){return descriptor.get.call(this);},set(v){descriptor.set.call(this,v);sync();}});
+    sync();
+  }
+});
+</script>
 </body></html>`;
   $('blog-preview-frame').hidden = false;
 }
