@@ -907,8 +907,8 @@ async function pendingList(){
    }
    button.addEventListener('click',async()=>{
     actions.querySelectorAll('button').forEach(action=>action.disabled=true);
-    const {error:updateError}=await db.from('content').update({status}).eq('id',item.id);
-    if(updateError){actions.querySelectorAll('button').forEach(action=>action.disabled=false);toast('Could not '+label.toLowerCase()+' submission: '+updateError.message,'error');return;}
+    const {data:updated,error:updateError}=await db.from('content').update({status}).eq('id',item.id).select('id,status').maybeSingle();
+    if(updateError||!updated){actions.querySelectorAll('button').forEach(action=>action.disabled=false);toast('Could not '+label.toLowerCase()+' submission: '+(updateError?.message||'No row updated. Check your admin role and Supabase permissions.'),'error');return;}
     toast(label==='Approve'?'Submission approved':'Submission rejected');
     await pendingList();loadAll();
    });
