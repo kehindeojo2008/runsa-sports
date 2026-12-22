@@ -1943,12 +1943,12 @@ document.addEventListener('DOMContentLoaded', () => {
       input.hidden=select.value!=='Other';
     };
     select.addEventListener('change',()=>{
-      input.value=select.value==='Other'?'':select.value;
+      descriptor.set.call(input,select.value==='Other'?'':select.value);
       input.hidden=select.value!=='Other';
       if(select.value==='Other')input.focus();
       input.dispatchEvent(new Event('input',{bubbles:true}));
     });
-    input.addEventListener('input',()=>{if(!input.hidden) return;sync();});
+    input.addEventListener('input',()=>{if(select.value!=='Other')sync();});
     if(input.form)input.form.addEventListener('reset',()=>setTimeout(sync,0));
     // Keep the picker in sync when an existing record is loaded for editing.
     const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
