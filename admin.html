@@ -447,8 +447,9 @@
               <div class="full" id="fixtures-event-field" hidden><label for="fixtures-event">Event name</label><input id="fixtures-event" placeholder="e.g. 100m Final" /></div>
               <div><label for="fixtures-home">Home team name</label><input type="text" id="fixtures-home" placeholder="Home team" required /></div>
               <div><label for="fixtures-away">Away team name</label><input type="text" id="fixtures-away" placeholder="Away team" required /></div>
-              <div><label>Date (display text)</label><input type="text" id="fixtures-date" placeholder="25/04/2026" required /></div>
-              <div><label>Time (display text)</label><input type="text" id="fixtures-time" placeholder="2:00 PM" required /></div>
+              <div><label>Date</label><input type="date" id="fixtures-date" required /></div>
+              <div><label>Start time</label><input type="time" id="fixtures-time" required /></div>
+              <div><label>End time</label><input type="time" id="fixtures-endtime" required /></div>
               <div><label>Start date &amp; time (for live status)</label>
                 <input type="datetime-local" id="fixtures-startat" />
               </div>
@@ -1409,6 +1410,7 @@ fixturesForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const id = $('fixtures-id').value;
+    if (!$('fixtures-venue').value.trim() || !$('fixtures-endtime').value || $('fixtures-endtime').value <= $('fixtures-time').value) { toast('Choose a venue and an end time later than the start time.', 'error'); return; }
     const startMs = dtLocalToMillis($('fixtures-startat').value);
     const endMs = dtLocalToMillis($('fixtures-endat').value);
     if (startMs && endMs && endMs <= startMs) {
@@ -1423,6 +1425,7 @@ fixturesForm.addEventListener('submit', async (e) => {
       matchup: $('fixtures-format').value==='single'?$('fixtures-event').value.trim():$('fixtures-home').value.trim()+' vs '+$('fixtures-away').value.trim(),
       date: $('fixtures-date').value.trim(),
       time: $('fixtures-time').value.trim(),
+      endTime: $('fixtures-endtime').value.trim(),
       venue: $('fixtures-venue').value.trim(),
       startAt: startMs ?? null,
       endAt: endMs ?? null,
@@ -1474,6 +1477,7 @@ function editFixture(it) {
   $('fixtures-away').value = it.awayTeam || teams[1] || '';
   $('fixtures-date').value = it.date || '';
   $('fixtures-time').value = it.time || '';
+  $('fixtures-endtime').value = it.endTime || '';
   $('fixtures-venue').value = it.venue || '';
   $('fixtures-startat').value = millisToDtLocal(it.startAt);
   $('fixtures-endat').value = millisToDtLocal(it.endAt);
