@@ -1164,15 +1164,24 @@ At Redeemer’s University Nigeria, sport is not just an extracurricular activit
     menuToggle.textContent = navList.classList.contains('active') ? '✖' : '☰';
   });
 
-  // Close menu on link click
+  // Close menu on link click. The Athletes, Scholarship and Contact
+  // links should jump immediately rather than using smooth-scroll animation.
   document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (event) => {
       navList.classList.remove('active');
       menuToggle.textContent = '☰';
+
       const href = link.getAttribute('href') || '';
-      if (href.startsWith('#')) {
+      if (['#athletes', '#scholarship', '#contact'].includes(href)) {
         const target = document.querySelector(href);
-        if (target) target.classList.add('active');
+        if (target) {
+          event.preventDefault();
+          target.classList.remove('reveal');
+          target.classList.add('active');
+          const top = target.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top, behavior: 'instant' });
+          history.replaceState(null, '', href);
+        }
       }
     });
   });
