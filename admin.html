@@ -738,16 +738,16 @@ const updateDirectorFields=()=>{
  const isTrack=kind==='track_fixtures'||kind==='track_results';
  const isTrackEvent=kind==='track_fixtures';
  const isTrackResult=kind==='track_results';
- const isImage=kind==='news'||isFixture||isGallery;
+ const isImage=kind==='news'||isGallery;
  const reservesSlot=isFixture||isTrackEvent;
  const show=(id,visible)=>$(id).hidden=!visible;
- show('sub-title-field',kind==='news'||isFixture||isGallery);
- $('sub-title').required=kind==='news'||isFixture||isGallery;
+ show('sub-title-field',kind==='news'||isGallery);
+ $('sub-title').required=kind==='news'||isGallery;
  show('sub-category-field',!isGallery&&!isTrack);
  $('sub-category').required=!isGallery&&!isTrack;
  show('sub-gallery-category-field',isGallery);
  show('sub-date-field',kind!=='gallery');
- $('sub-date').required=isFixture||isResult||isTrack;
+ $('sub-date').required=kind==='news'||isFixture||isResult||isTrack;
  show('sub-home-field',isFixture||isResult);
  show('sub-away-field',isFixture||isResult);
  $('sub-home').required=isFixture||isResult;
@@ -756,8 +756,8 @@ const updateDirectorFields=()=>{
  show('sub-away-score-field',isResult);
  $('sub-home-score').required=isResult;
  $('sub-away-score').required=isResult;
- show('sub-home-logo-field',isFixture);
- show('sub-away-logo-field',isFixture);
+ show('sub-home-logo-field',false);
+ show('sub-away-logo-field',false);
  show('sub-track-event-field',isTrack);
  $('sub-track-event').required=isTrack;
  show('sub-track-category-field',isTrack);
@@ -768,8 +768,8 @@ const updateDirectorFields=()=>{
  $('sub-end-time').required=reservesSlot;
  show('sub-venue-field',isFixture||isResult||isTrack);
  $('sub-venue').required=reservesSlot;
- show('sub-summary-field',kind==='news'||isFixture||isGallery);
- show('sub-content-field',kind==='news');
+ show('sub-summary-field',isGallery);
+ show('sub-content-field',false);
  show('sub-image-field',isImage);
  show('sub-url-field',isImage);
  show('sub-notes-field',isResult||isTrack);
@@ -1048,7 +1048,7 @@ $('submission-form').onsubmit=async e=>{
   if(kind!=='gallery'&&files.length>1)throw Error('Select one image for this submission.');
   if(directorEditRecord&&kind==='gallery'&&files.length>1)throw Error('Select only one image when editing.');
   const existing=directorEditRecord?.data||{};
-  const image=files[0]?await compressImage(files[0]):val('sub-url')||existing.image||'';
+  const image=(kind==='news'||kind==='gallery')?(files[0]?await compressImage(files[0]):val('sub-url')||existing.image||''):'';
   if((kind==='news'||kind==='gallery')&&!image)throw Error('Please add an image.');
   if(image&&!image.startsWith('https://')&&!image.startsWith('data:'))throw Error('Use an HTTPS image URL or upload a picture.');
   const category=kind==='gallery'?$('sub-gallery-category').value:kind.startsWith('track_')?$('sub-track-category').value:val('sub-category');
@@ -1063,12 +1063,13 @@ $('submission-form').onsubmit=async e=>{
   };
   const createdAt=existing.createdAt||serverTimestamp();
   let data;
-  if(kind==='news')data={title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),content:val('sub-content'),image,createdAt};
+  if(kind==='news')data={title:val('sub-title'),category,date:val('sub-date'),image,createdAt};
   else if(kind==='fixtures'){
    const homeTeam=val('sub-home'),awayTeam=val('sub-away');
    if(!homeTeam||!awayTeam||!val('sub-date'))throw Error('Enter both teams and a date.');
    validateSlot();
-   data={...existing,title:val('sub-title'),category,sport:category,date:val('sub-date'),summary:val('sub-summary'),image,homeTeam,awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),matchup:homeTeam+' vs '+awayTeam,caption:val('sub-summary'),status:existing.status||'upcoming',createdAt};
+   data={...existing,category,sport:category,date:val('sub-date'),homeTeam,awayTeam,venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),matchup:homeTeam+' vs '+awayTeam,status:existing.status||'upcoming',createdAt};
+   delete data.title; delete data.summary; delete data.caption; delete data.image; delete data.homeLogo; delete data.awayLogo;
   }else if(kind==='gallery')data={...existing,title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),caption:val('sub-summary'),image,createdAt};
   else if(kind==='results'){
    if(!val('sub-home')||!val('sub-away')||!val('sub-date'))throw Error('Enter both teams and a date.');
