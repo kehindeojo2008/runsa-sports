@@ -791,6 +791,7 @@ const updateDirectorFields=()=>{
  show('sub-image-field',isImage);
  show('sub-url-field',isImage);
  show('sub-notes-field',isFixture||isResult||isTrack);
+ $('sub-notes').required=isFixture||isTrackEvent;
  ['first','first-mark','second','second-mark','third','third-mark'].forEach(key=>{
   show('sub-track-'+key+'-field',isTrackResult);
  });
@@ -921,6 +922,10 @@ async function pendingList(){
   const actions=document.createElement('div');actions.className='pending-actions';
   for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
    const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
+   if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) && !String(submission.notes||'').trim()){
+    button.disabled=true;button.title='Fixture notes are required. Ask the director to add notes.';
+    const warning=document.createElement('p');warning.textContent='Notes missing. Ask the director to add notes before approval.';card.append(warning);
+   }
    if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) && !submission.documentPath){
     button.disabled=true;button.title='A fixture document is required. Ask the director to attach one.';
     const warning=document.createElement('p');warning.textContent='Document missing. Ask the director to attach one before approval.';card.append(warning);
@@ -1117,6 +1122,7 @@ $('submission-form').onsubmit=async e=>{
   if((kind==='news'||kind==='gallery')&&!image)throw Error('Please add an image.');
   if(image&&!image.startsWith('https://')&&!image.startsWith('data:'))throw Error('Use an HTTPS image URL or upload a picture.');
   const category=kind==='gallery'?$('sub-gallery-category').value:kind.startsWith('track_')?$('sub-track-category').value:val('sub-category');
+  if((kind==='fixtures'||kind==='track_fixtures')&&!val('sub-notes'))throw Error('Please enter fixture notes.');
   const validateSlot=()=>{
    if(!val('sub-end-time')||val('sub-end-time')<=val('sub-time'))throw Error('End time must be later than start time on the same day.');
    if(!/^\d{4}-\d{2}-\d{2}$/.test(val('sub-date'))||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val('sub-time'))||!val('sub-venue'))throw Error('Choose a date, start time, and venue for this event.');
