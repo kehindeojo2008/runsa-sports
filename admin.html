@@ -238,6 +238,11 @@
     <label id="sub-time-field" hidden>Start time <input id="sub-time" type="time"></label>
     <label id="sub-end-time-field" hidden>End time <input id="sub-end-time" type="time"></label>
     <label id="sub-venue-field">Venue <input id="sub-venue" list="fixture-venues" placeholder="Select or type a venue"></label>
+    <label id="sub-document-field" class="full" hidden>Fixture document (optional)
+      <input id="sub-document" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt">
+      <small>PDF, Word, Excel, CSV or text; maximum 10 MB. The admin can download it before approval.</small>
+      <span id="sub-document-current"></span>
+    </label>
     <label id="sub-summary-field" class="full">Summary / caption <textarea id="sub-summary"></textarea></label>
     <label id="sub-content-field" class="full">Article content <textarea id="sub-content"></textarea></label>
     <label id="sub-track-first-field" hidden>1st place — athlete <input id="sub-track-first"></label>
@@ -779,6 +784,7 @@ const updateDirectorFields=()=>{
  $('sub-end-time').required=reservesSlot;
  show('sub-venue-field',isFixture||isResult||isTrack);
  $('sub-venue').required=reservesSlot;
+ show('sub-document-field',isFixture||isTrackEvent);
  show('sub-summary-field',isGallery);
  show('sub-content-field',false);
  show('sub-image-field',isImage);
@@ -894,6 +900,22 @@ async function pendingList(){
    figure.append(caption,image);images.append(figure);
   }
   if(images.childElementCount)card.append(images);
+  if(['fixtures','track_fixtures'].includes(item.kind)&&submission.documentPath){
+   const download=document.createElement('button');download.type='button';download.className='btn btn-secondary';
+   download.textContent='Download document: '+directorText(submission.documentName||'Fixture document');
+   download.addEventListener('click',async()=>{
+    download.disabled=true;
+    try{
+     const {data:blob,error}=await db.storage.from('fixture-documents').download(submission.documentPath);
+     if(error)throw error;
+     const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;
+     link.download=directorText(submission.documentName||'fixture-document');document.body.append(link);link.click();link.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){toast('Could not download document: '+error.message,'error');}
+    finally{download.disabled=false;}
+   });
+   card.append(download);
+  }
 
   const actions=document.createElement('div');actions.className='pending-actions';
   for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
@@ -958,6 +980,7 @@ function resetDirectorEdit(){
  $('sub-cancel-edit').hidden=true;
  directorForm.querySelector('button[type="submit"]').textContent='Submit for approval';
  directorForm.reset();
+ $('sub-document-current').textContent='';
  updateDirectorFields();
 }
 async function mySubmissions(){
@@ -1019,6 +1042,7 @@ function editDirectorSubmission(item){
  $('sub-track-third-mark').value=directorText(data.thirdMark);
  $('sub-notes').value=directorText(data.notes);
  $('sub-url').value='';
+ $('sub-document').value='';$('sub-document-current').textContent=data.documentName?'Current document: '+directorText(data.documentName)+' (leave empty to keep)':'';
  setDirectorStatus('Editing your pending submission.');
  $('sub-cancel-edit').hidden=false;
  directorForm.querySelector('button[type="submit"]').textContent='Save changes';
@@ -1120,6 +1144,17 @@ $('submission-form').onsubmit=async e=>{
   else if(kind==='track_results'){
    if(!val('sub-track-first')||!val('sub-track-first-mark'))throw Error('Enter at least the first-place athlete and their time or distance.');
    data={...existing,event:val('sub-track-event'),category:$('sub-track-category').value,date:val('sub-date'),venue:val('sub-venue'),first:val('sub-track-first'),firstMark:val('sub-track-first-mark'),second:val('sub-track-second'),secondMark:val('sub-track-second-mark'),third:val('sub-track-third'),thirdMark:val('sub-track-third-mark'),notes:val('sub-notes'),createdAt};
+  }
+  if(kind==='fixtures'||kind==='track_fixtures'){
+   const file=$('sub-document').files[0];
+   if(file){
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(!['pdf','doc','docx','xls','xlsx','csv','txt'].includes(ext)||file.size>10*1024*1024)throw Error('Choose a supported document up to 10 MB.');
+    const path=directorUserId+'/'+crypto.randomUUID()+'.'+ext;
+    const {error}=await db.storage.from('fixture-documents').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+    if(error)throw Error('Document upload failed. Ask the admin to apply the fixture documents migration. '+error.message);
+    data.documentPath=path;data.documentName=file.name;
+   }
   }
   if(kind==='gallery'&&files.length>1&&!directorEditRecord){
    let done=0;
