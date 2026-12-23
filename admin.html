@@ -938,8 +938,15 @@ async function pendingList(){
     button.title='Start and end times are required. Reject and ask the director to resubmit.';
    }
    button.addEventListener('click',async()=>{
+    let changes={status};
+    if(status==='rejected'&&['fixtures','track_fixtures'].includes(item.kind)){
+     const message=window.prompt('Message to the Sport Director explaining the rejection:');
+     if(message===null)return;
+     if(!message.trim()){toast('Enter a rejection message.','error');return;}
+     changes.data={...submission,rejectionMessage:message.trim()};
+    }
     actions.querySelectorAll('button').forEach(action=>action.disabled=true);
-    const {data:updated,error:updateError}=await db.from('content').update({status}).eq('id',item.id).select('id,status').maybeSingle();
+    const {data:updated,error:updateError}=await db.from('content').update(changes).eq('id',item.id).select('id,status').maybeSingle();
     if(updateError||!updated){actions.querySelectorAll('button').forEach(action=>action.disabled=false);toast('Could not '+label.toLowerCase()+' submission: '+(updateError?.message||'No row updated. Check your admin role and Supabase permissions.'),'error');return;}
     toast(label==='Approve'?'Submission approved':'Submission rejected');
     await pendingList();loadAll();
@@ -1016,7 +1023,9 @@ async function mySubmissions(){
   }else if(item.status==='published'&&['fixtures','results','track_results'].includes(item.kind)){
    const score=document.createElement('button');score.type='button';score.className='btn btn-secondary';score.textContent='Update score';score.addEventListener('click',()=>openDirectorScore(item));actions.append(score);
   }
-  row.append(meta,actions);el.append(row);
+  row.append(meta,actions);
+  if(item.status==='rejected'&&item.data?.rejectionMessage){const message=document.createElement('p');message.textContent='Admin feedback: '+item.data.rejectionMessage;row.append(message);}
+  el.append(row);
  }
 }
 function editDirectorSubmission(item){
