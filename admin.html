@@ -790,7 +790,7 @@ const updateDirectorFields=()=>{
  show('sub-content-field',false);
  show('sub-image-field',isImage);
  show('sub-url-field',isImage);
- show('sub-notes-field',isResult||isTrack);
+ show('sub-notes-field',isFixture||isResult||isTrack);
  ['first','first-mark','second','second-mark','third','third-mark'].forEach(key=>{
   show('sub-track-'+key+'-field',isTrackResult);
  });
@@ -1137,6 +1137,7 @@ $('submission-form').onsubmit=async e=>{
    validateSlot();
    data={...existing,category,sport:category,date:val('sub-date'),homeTeam,awayTeam,venue:val('sub-venue'),time:val('sub-time'),endTime:val('sub-end-time'),startAt:String(Date.parse(val('sub-date')+'T'+val('sub-time')+':00+01:00')),endAt:String(Date.parse(val('sub-date')+'T'+val('sub-end-time')+':00+01:00')),event:single?val('sub-event'):'',matchup:single?val('sub-event'):homeTeam+' vs '+awayTeam,homeLogo:await getTeamPicture('sub-home-logo','sub-home-logo-url',existing.homeLogo),awayLogo:await getTeamPicture('sub-away-logo','sub-away-logo-url',existing.awayLogo),status:existing.status||'upcoming',createdAt};
    if(single){data.homeTeam='';data.awayTeam='';data.homeLogo='';data.awayLogo='';}
+   data.notes=val('sub-notes');
    delete data.title; delete data.summary; delete data.caption; delete data.image;
   }else if(kind==='gallery')data={...existing,title:val('sub-title'),category,date:val('sub-date'),summary:val('sub-summary'),caption:val('sub-summary'),image,createdAt};
   else if(kind==='results'){
