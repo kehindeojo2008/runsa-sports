@@ -238,7 +238,7 @@
     <label id="sub-time-field" hidden>Start time <input id="sub-time" type="time"></label>
     <label id="sub-end-time-field" hidden>End time <input id="sub-end-time" type="time"></label>
     <label id="sub-venue-field">Venue <input id="sub-venue" list="fixture-venues" placeholder="Select or type a venue"></label>
-    <label id="sub-document-field" class="full" hidden>Fixture document (optional)
+    <label id="sub-document-field" class="full" hidden>Fixture document (required)
       <input id="sub-document" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt">
       <small>PDF, Word, Excel, CSV or text; maximum 10 MB. The admin can download it before approval.</small>
       <span id="sub-document-current"></span>
@@ -785,6 +785,7 @@ const updateDirectorFields=()=>{
  show('sub-venue-field',isFixture||isResult||isTrack);
  $('sub-venue').required=reservesSlot;
  show('sub-document-field',isFixture||isTrackEvent);
+ $('sub-document').required=(isFixture||isTrackEvent)&&!directorEditRecord?.data?.documentPath;
  show('sub-summary-field',isGallery);
  show('sub-content-field',false);
  show('sub-image-field',isImage);
@@ -920,6 +921,10 @@ async function pendingList(){
   const actions=document.createElement('div');actions.className='pending-actions';
   for(const [label,status,className] of [['Approve','published','btn-primary'],['Reject','rejected','btn-danger']]){
    const button=document.createElement('button');button.type='button';button.className='btn '+className;button.textContent=label;
+   if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) && !submission.documentPath){
+    button.disabled=true;button.title='A fixture document is required. Ask the director to attach one.';
+    const warning=document.createElement('p');warning.textContent='Document missing. Ask the director to attach one before approval.';card.append(warning);
+   }
    if(label==='Approve' && ['fixtures','track_fixtures'].includes(item.kind) &&
       (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(submission.time||'') ||
        !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(submission.endTime||'') ||
@@ -1147,6 +1152,7 @@ $('submission-form').onsubmit=async e=>{
   }
   if(kind==='fixtures'||kind==='track_fixtures'){
    const file=$('sub-document').files[0];
+   if(!file&&!existing.documentPath)throw Error('A fixture document is required before submission.');
    if(file){
     const ext=file.name.split('.').pop().toLowerCase();
     if(!['pdf','doc','docx','xls','xlsx','csv','txt'].includes(ext)||file.size>10*1024*1024)throw Error('Choose a supported document up to 10 MB.');
