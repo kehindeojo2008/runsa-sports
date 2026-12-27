@@ -800,9 +800,13 @@ const updateDirectorFields=()=>{
 $('sub-kind').addEventListener('change',updateDirectorFields);
 $('sub-format').addEventListener('change',updateDirectorFields);
 updateDirectorFields();
+let approvedDirectorsRequest=0;
 async function loadApprovedDirectors(){
+ const request=++approvedDirectorsRequest;
  const list=$('approved-director-list');list.replaceChildren();
  const {data,error}=await db.from('profiles').select('id,email,full_name,department,phone').eq('role','director').eq('approval_status','approved').order('full_name');
+ if(request!==approvedDirectorsRequest)return;
+ list.replaceChildren();
  if(error){list.textContent='Could not load approved directors: '+error.message;return;}
  if(!data.length){list.textContent='No approved sport directors yet.';return;}
  for(const profile of data){const row=document.createElement('div');row.className='director-submission';const info=document.createElement('div');info.className='director-submission-meta';const name=document.createElement('strong');name.textContent=profile.full_name||'Sport Director';const detail=document.createElement('span');detail.textContent=[profile.email,profile.phone,profile.department,'Approved'].filter(Boolean).join(' · ');info.append(name,detail);row.append(info);list.append(row);}
