@@ -288,6 +288,7 @@
     <nav class="sidebar">
       <a data-section="pending-directors">Pending Sport Directors</a>
       <a data-section="approved-directors">Approved Sport Directors</a>
+      <a data-section="approved-fixtures">Approved Fixtures &amp; Documents</a>
       <a data-section="news" class="active">News & Announcements</a>
       <a data-section="bigmatch">Next Big Match</a>
       <a data-section="results">Match Results</a>
@@ -301,6 +302,7 @@
 
     <main class="main">
       <section id="section-pending-directors" class="section card"><h2>Pending sport directors</h2><p class="section-sub">Review registrations before granting portal access.</p><div id="director-approval-list">Loading…</div></section>
+      <section id="section-approved-fixtures" class="section card"><h2>Approved fixtures &amp; documents</h2><p class="section-sub">Published fixture submissions and their attachments.</p><button type="button" class="btn btn-secondary" id="refresh-approved-fixtures">Refresh</button><div id="approved-fixtures-list" aria-live="polite">Loading…</div></section>
       <section id="section-approved-directors" class="section card"><h2>Approved sport directors</h2><div id="approved-director-list">Loading…</div></section>
       <section id="moderation" class="card"><h2>Pending submissions</h2><div id="pending-list"></div></section>
 
@@ -1219,6 +1221,42 @@ onAuthStateChanged(auth,async user=>{
  else{$('director-display-name').textContent=profile.full_name||user.user_metadata?.full_name||user.email||'Sport Director';$('director-panel').style.display='block';updateDirectorFields();mySubmissions();}
 });
 
+
+// Approved fixture archive (including track & field).
+async function loadApprovedFixtures(){
+ const list=$('approved-fixtures-list');
+ list.textContent='Loading approved fixtures…';
+ const {data,error}=await db.from('content').select('*').eq('status','published').in('kind',['fixtures','track_fixtures']).order('created_at',{ascending:false});
+ list.replaceChildren();
+ if(error){list.textContent='Could not load approved fixtures: '+error.message;return;}
+ if(!data?.length){list.textContent='No approved fixtures found.';return;}
+ for(const item of data){
+  const d=item.data||{};
+  const card=document.createElement('article');card.className='pending-card';
+  const title=document.createElement('h3');title.textContent=directorText(d.title||d.event||d.matchup||[d.homeTeam||d.home,d.awayTeam||d.away].filter(Boolean).join(' vs ')||'Fixture');card.append(title);
+  const fields=document.createElement('div');fields.className='pending-fields';
+  const clock=(value,stamp)=>{if(value)return String(value);const n=Number(stamp);return Number.isFinite(n)&&n>0?new Date(n).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Lagos'}):'';};
+  for(const [label,value] of [['Sport',d.sport||d.category],['Date',d.date],['Start time',clock(d.startTime||d.time,d.startAt)],['End time',clock(d.endTime,d.endAt)],['Venue',d.venue],['Home team',d.homeTeam||d.home],['Away team',d.awayTeam||d.away],['Matchup',d.matchup],['Notes',d.notes]]){
+   if(value===undefined||value===null||value==='')continue;
+   const field=document.createElement('div');field.className='pending-field';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=directorText(value);field.append(name,val);fields.append(field);
+  }
+  card.append(fields);
+  if(d.documentPath){
+   const button=document.createElement('button');button.type='button';button.className='btn btn-secondary';button.textContent='Download document: '+directorText(d.documentName||'Fixture document');
+   button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{
+     const {data:blob,error}=await db.storage.from('fixture-documents').download(d.documentPath);
+     if(error||!blob)throw new Error(error?.message||'Document unavailable');
+     const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=directorText(d.documentName||'fixture-document');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(e){toast('Could not download document: '+e.message,'error');}finally{button.disabled=false;}
+   });card.append(button);
+  }else{const p=document.createElement('p');p.textContent='No document attached.';card.append(p);}
+  list.append(card);
+ }
+}
+$('refresh-approved-fixtures').addEventListener('click',loadApprovedFixtures);
+
 // ── SECTION SWITCHING ──
 document.querySelectorAll('.sidebar a').forEach(a => {
   a.addEventListener('click', () => {
@@ -1226,6 +1264,7 @@ document.querySelectorAll('.sidebar a').forEach(a => {
     a.classList.add('active');
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     $('section-' + a.dataset.section).classList.add('active');
+    if(a.dataset.section==='approved-fixtures')loadApprovedFixtures();
   });
 });
 
