@@ -1230,12 +1230,25 @@ async function loadApprovedFixtures(){
  list.replaceChildren();
  if(error){list.textContent='Could not load approved fixtures: '+error.message;return;}
  if(!data?.length){list.textContent='No approved fixtures found.';return;}
+ const authorIds=[...new Set(data.map(item=>item.author_id).filter(Boolean))];
+ const authors=new Map();
+ let authorError=false;
+ if(authorIds.length){
+  const {data:profiles,error:profileError}=await db.from('profiles').select('id,full_name,department').in('id',authorIds);
+  authorError=!!profileError;
+  if(profiles)for(const profile of profiles)authors.set(profile.id,profile);
+ }
  for(const item of data){
   const d=item.data||{};
   const card=document.createElement('article');card.className='pending-card';
   const title=document.createElement('h3');title.textContent=directorText(d.title||d.event||d.matchup||[d.homeTeam||d.home,d.awayTeam||d.away].filter(Boolean).join(' vs ')||'Fixture');card.append(title);
   const fields=document.createElement('div');fields.className='pending-fields';
   const clock=(value,stamp)=>{if(value)return String(value);const n=Number(stamp);return Number.isFinite(n)&&n>0?new Date(n).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Lagos'}):'';};
+  const author=authors.get(item.author_id);
+  const authorFields=[['Sport director',author?.full_name||(authorError?'Could not load':'Not available')],['Department',author?.department||(authorError?'Could not load':'Not available')]];
+  for(const [label,value] of authorFields){
+   const field=document.createElement('div');field.className='pending-field';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;field.append(name,val);fields.append(field);
+  }
   for(const [label,value] of [['Sport',d.sport||d.category],['Date',d.date],['Start time',clock(d.startTime||d.time,d.startAt)],['End time',clock(d.endTime,d.endAt)],['Venue',d.venue],['Home team',d.homeTeam||d.home],['Away team',d.awayTeam||d.away],['Matchup',d.matchup],['Notes',d.notes]]){
    if(value===undefined||value===null||value==='')continue;
    const field=document.createElement('div');field.className='pending-field';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=directorText(value);field.append(name,val);fields.append(field);
