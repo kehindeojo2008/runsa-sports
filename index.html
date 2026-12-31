@@ -763,7 +763,102 @@ footer {
     @keyframes intro-arrive{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes intro-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     @media(prefers-reduced-motion:reduce){#sports-intro{display:none!important}}
-</style>
+
+    /* ── THE TEAM: clean RUNSA editorial card treatment ── */
+    #about { background: #f0f4e1; }
+    #about .about-text { max-width: 940px; font-size: 1.08rem; line-height: 1.85; color: #35465a; }
+    #about > h3.title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 42px 0 24px !important;
+      font-size: 34px !important;
+      color: var(--navy);
+    }
+    #about > h3.title::after {
+      content: "";
+      display: block;
+      width: 54px;
+      height: 3px;
+      background: var(--gold);
+    }
+    #about .exec-grid {
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    #about .exec-card {
+      padding: 0;
+      border: 1px solid rgba(0,33,71,.09);
+      border-radius: 7px;
+      overflow: hidden;
+      text-align: left;
+      background: #fff;
+      box-shadow: 0 7px 22px rgba(0,33,71,.07);
+      perspective: none;
+      transform: none;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    #about .exec-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 13px 28px rgba(0,33,71,.13);
+    }
+    #about .exec-img-container {
+      height: 285px;
+      margin: 0;
+      border-radius: 0;
+      background: #dfe5e9;
+      position: relative;
+    }
+    #about .exec-img-container::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 5px;
+      background: var(--gold);
+    }
+    #about .exec-img-container img { transition: transform .45s ease; }
+    #about .exec-card:hover .exec-img-container img { transform: scale(1.035); }
+    #about .exec-info {
+      align-items: flex-start;
+      gap: 10px;
+      padding: 18px 18px 21px;
+    }
+    #about .exec-info h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 21px;
+      line-height: 1.2;
+      letter-spacing: .3px;
+      color: var(--navy);
+    }
+    #about .exec-role {
+      min-height: 0;
+      max-width: 100%;
+      justify-content: flex-start;
+      padding: 6px 10px;
+      border: 0;
+      border-left: 3px solid var(--gold);
+      border-radius: 0;
+      background: #f0f4e1;
+      box-shadow: none;
+      color: var(--navy);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    #about .exec-role::before { display: none; }
+    @media (max-width: 600px) {
+      #about .exec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      #about .exec-img-container { height: 220px; }
+      #about .exec-info { padding: 13px 12px 15px; }
+      #about .exec-info h4 { font-size: 18px; }
+      #about .exec-role { font-size: 10px; letter-spacing: .6px; }
+    }
+    @media (max-width: 360px) {
+      #about .exec-grid { grid-template-columns: 1fr; }
+      #about .exec-img-container { height: 300px; }
+    }
+
+  </style>
 </head>
 <body>
 <!-- Intro shown on each page load; never blocks the page if JavaScript is disabled. -->
