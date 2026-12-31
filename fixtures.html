@@ -323,6 +323,58 @@
     .match-card > .match-info { grid-column:1 / -1; grid-row:2; order:0; padding:12px 0 0; margin:0; border:0; border-top:1px solid #eee; }
     .match-card .match-time { font-size:clamp(.85rem,2.5vw,1.1rem); }
 
+  
+
+    /* RUNSA house style: restrained, editorial and consistent with the home page. */
+    body { background:#f7f7f3; color:#172b43; }
+    .fixture-hero { background:#002147; padding:58px 5% 54px; text-align:left; }
+    .fixture-hero .hero-tag { letter-spacing:2px; font-size:13px; }
+    .fixture-hero .hero-title { font-size:clamp(2.7rem,6vw,4.4rem); margin:8px 0 4px; }
+    .next-match-timer { gap:24px; margin-top:22px; padding:14px 0; border:0; border-top:1px solid rgba(255,255,255,.2); border-bottom:1px solid rgba(255,255,255,.2); border-radius:0; background:transparent; backdrop-filter:none; }
+    .timer-unit span { font-size:2rem; }
+    .filter-section { padding:30px 5% 0; gap:0; border-bottom:1px solid #deded7; }
+    .filter-tab { padding:12px 19px; border-radius:0; background:transparent; box-shadow:none; border-bottom:3px solid transparent; font-family:'Barlow',sans-serif; font-size:14px; }
+    .filter-tab.active,.filter-tab:hover { background:transparent; color:#002147; transform:none; border-bottom-color:#c9a84c; }
+    .fixtures-container { padding:34px 5%; max-width:1100px; }
+    .match-card { border-radius:3px; border:1px solid #e3e3dc; border-left:4px solid #c9a84c; box-shadow:0 2px 8px rgba(0,0,0,.035); padding:22px; margin-bottom:16px; opacity:1; transform:none; transition:border-color .2s ease,box-shadow .2s ease; }
+    .match-card:hover { transform:none; box-shadow:0 4px 12px rgba(0,0,0,.07); border-left-color:#002147; }
+    .match-card > .team { gap:10px; }
+    .match-card > .team h3 { font-family:'Barlow',sans-serif; font-size:clamp(.95rem,2.4vw,1.2rem); font-weight:800; letter-spacing:0; }
+    .match-card > .vs-circle { width:38px; height:38px; background:#002147; color:#c9a84c; font-size:1.05rem; }
+    .match-card > .match-info { border-top:1px solid #e8e8e2; }
+    .match-time { font-size:14px; }
+    .match-venue { font-size:11px; letter-spacing:.7px; }
+    .status { border-radius:2px; padding:4px 9px; font-family:'Barlow',sans-serif; font-size:10px; letter-spacing:.5px; }
+    .status.upcoming { background:#edf2f6; color:#244866; border:1px solid #d5e0e8; }
+    .status.live { border-radius:2px; }
+    .status.concluded { border-radius:2px; }
+    .empty-msg { padding:36px 20px; }
+    #track-fixtures-page { display:none; padding:34px 5% 55px; max-width:1100px; margin:0 auto; }
+    #track-fixtures-page .track-page-heading { border-bottom:2px solid #c9a84c; padding-bottom:12px; margin-bottom:20px; }
+    #track-fixtures-page h2 { color:#002147; font-family:'Barlow',sans-serif; font-size:22px; font-weight:800; text-transform:uppercase; }
+    #track-fixtures-page .track-event-list { display:grid; gap:12px; }
+    #track-fixtures-page .track-event-card { display:grid; grid-template-columns:145px 1fr auto; align-items:center; gap:20px; background:#fff; border:1px solid #e3e3dc; border-left:4px solid #c9a84c; padding:18px 20px; }
+    #track-fixtures-page .track-event-date { color:#002147; border-right:1px solid #e5e5df; padding-right:16px; }
+    #track-fixtures-page .track-date-label { display:block; color:#777; font-size:10px; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+    #track-fixtures-page .track-event-date strong { font-size:14px; }
+    #track-fixtures-page .track-event-cat { color:#8a6b20; font-size:11px; font-weight:800; text-transform:uppercase; margin-bottom:4px; }
+    #track-fixtures-page .track-event-body h3 { color:#002147; font-size:17px; margin-bottom:5px; }
+    #track-fixtures-page .track-event-meta,#track-fixtures-page .track-event-notes { color:#68727c; font-size:13px; line-height:1.5; }
+    #track-fixtures-page .track-event-status { color:#244866; background:#edf2f6; padding:5px 9px; font-size:10px; font-weight:800; text-transform:uppercase; white-space:nowrap; }
+    #track-fixtures-page .track-event-status.live { color:#a32626; background:#fbeeee; }
+    @media(max-width:600px) {
+      .fixture-hero { padding:42px 22px; text-align:left; }
+      .next-match-timer { justify-content:flex-start; gap:22px; }
+      .filter-section { justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; padding:20px 16px 0; }
+      .filter-tab { white-space:nowrap; padding:11px 14px; }
+      .fixtures-container { padding:24px 16px; }
+      .match-card { padding:16px 12px; }
+      #track-fixtures-page { padding:24px 16px 40px; }
+      #track-fixtures-page .track-event-card { grid-template-columns:1fr; gap:10px; padding:15px; }
+      #track-fixtures-page .track-event-date { border-right:0; border-bottom:1px solid #e5e5df; padding:0 0 9px; }
+      #track-fixtures-page .track-event-status { justify-self:start; }
+    }
+
   </style>
 </head>
 <body>
@@ -379,6 +431,13 @@
     <!-- Match cards are loaded from Firestore via the admin panel. -->
   </section>
   <p id="fixtures-empty-msg" class="empty-msg" role="status" hidden>No fixtures are available at the moment. Please check back later.</p>
+
+  <section id="track-fixtures-page" aria-label="Athletics fixtures">
+    <div class="track-page-heading"><h2>Athletics Fixtures</h2></div>
+    <div class="track-event-list" id="track-fixtures-list"></div>
+    <p id="track-fixtures-empty" class="empty-msg" hidden>No athletics events are available at the moment.</p>
+  </section>
+
 
 
 
@@ -445,9 +504,9 @@
     // Tab filtering (queries cards live so dynamically-loaded ones are included)
     const tabs = document.querySelectorAll('.filter-tab');
     const fixturesContainer = document.querySelector('.fixtures-container');
-    const trackSection = document.getElementById('track-results-section');
+    const trackSection = document.getElementById('track-fixtures-page');
 
-    // Helper: only show the Track section when it actually has content (renderer marks it data-empty="true" when not).
+    // Athletics events are stored separately from team fixtures in track_fixtures.
     function showTrackIfNotEmpty() {
       if (!trackSection) return;
       trackSection.style.display = (trackSection.dataset.empty === 'true') ? 'none' : 'block';
@@ -456,17 +515,17 @@
     function applyFilter(filter) {
       const cards = document.querySelectorAll('.match-card');
       if (filter === 'athletics') {
-        // Athletics view: hide all match cards + the match-card container, show only the track results (if any).
+        // Athletics view: show the separately managed athletics event schedule.
         cards.forEach(c => c.style.display = 'none');
         if (fixturesContainer) fixturesContainer.style.display = 'none';
         showTrackIfNotEmpty();
       } else if (filter === 'all sports') {
-        // All Sports: show every match card AND the track results section (if any).
+        // All Sports: show team fixtures and athletics events.
         if (fixturesContainer) fixturesContainer.style.display = 'block';
         showTrackIfNotEmpty();
         cards.forEach(card => { card.style.display = 'grid'; });
       } else {
-        // Single-sport view (football / basketball / volleyball): always hide track section, show matching cards.
+        // Other sports: hide athletics events and show matching team fixtures.
         if (fixturesContainer) fixturesContainer.style.display = 'block';
         if (trackSection) trackSection.style.display = 'none';
         cards.forEach(card => {
@@ -489,12 +548,18 @@
   </script>
 <script type="module">
   import {
-    loadFixtureCards,
+    loadFixtureCards, loadTrackFixturesForIndex,
     loadNextBigMatch, startFixtureLiveTicker
   } from './js/public-renderers.js';
   (async () => {
     
-    await loadFixtureCards('.fixtures-container');
+    await Promise.all([loadFixtureCards('.fixtures-container'), loadTrackFixturesForIndex('#track-fixtures-list')]);
+    const trackList = document.getElementById('track-fixtures-list');
+    const trackEmpty = document.getElementById('track-fixtures-empty');
+    const trackSection = document.getElementById('track-fixtures-page');
+    const hasTrackEvents = !!(trackList && trackList.querySelector('.track-event-card'));
+    if (trackSection) trackSection.dataset.empty = hasTrackEvents ? 'false' : 'true';
+    if (trackEmpty) trackEmpty.hidden = hasTrackEvents;
     const fixtureContainer = document.querySelector('.fixtures-container');
     const emptyMessage = document.getElementById('fixtures-empty-msg');
     if (emptyMessage) emptyMessage.hidden = !!(fixtureContainer && fixtureContainer.querySelector('.match-card'));
