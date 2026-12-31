@@ -292,10 +292,10 @@ export async function loadTrackResultsForFixturesPage(containerSelector) {
   // dataset.empty is read by the fixtures-page tab filter so it never re-shows an empty section.
   const section = document.getElementById('track-results-section');
   if (!items.length) {
-    if (section) { section.style.display = 'none'; section.dataset.empty = 'true'; }
+    if (section) { section.hidden = true; section.dataset.empty = 'true'; }
     return;
   }
-  if (section) { section.style.display = ''; delete section.dataset.empty; }
+  if (section) { section.hidden = false; section.dataset.empty = 'false'; }
   const frag = document.createDocumentFragment();
   items.forEach(it => {
     const card = document.createElement('div');
