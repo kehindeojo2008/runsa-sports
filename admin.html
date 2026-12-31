@@ -179,6 +179,103 @@
     .director-form .btn-primary { justify-self:stretch; }
     .director-score-panel { padding:16px; }
   }
+
+
+  /* RUNSA visual system — shared admin and sport-director workspace */
+  :root {
+    --navy:#002147; --navy-2:#123b63; --gold:#c9a84c;
+    --bg:#f7f7f3; --card:#fff; --text:#202a33; --muted:#68727c;
+    --border:#e3e3dc; --danger:#b42318; --success:#18794e;
+  }
+  body { font-family:'Inter',Arial,sans-serif; background:var(--bg); color:var(--text); }
+  h1,h2,h3,h4 { color:var(--navy); letter-spacing:.2px; }
+  #login-screen { background:var(--navy); }
+  .login-box { max-width:410px; border-radius:3px; border-top:5px solid var(--gold); box-shadow:0 12px 34px rgba(0,0,0,.18); }
+  .login-box h1 { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:1px; }
+  .login-box input { border-radius:2px; }
+  .login-box button { border-radius:2px; background:var(--navy); }
+  .login-box .login-secondary { background:#f1f1ec; color:var(--navy); border:1px solid var(--border); }
+  .topbar { background:var(--navy); box-shadow:none; border-bottom:3px solid var(--gold); }
+  .topbar button { border-radius:2px; background:var(--gold); }
+  .layout { grid-template-columns:250px minmax(0,1fr); }
+  .sidebar { background:#fff; border-right:1px solid var(--border); padding:14px 0; }
+  .sidebar a { padding:12px 20px; border-left:3px solid transparent; font-size:13px; border-radius:0; }
+  .sidebar a:hover { background:#f7f7f3; }
+  .sidebar a.active { background:#f7f7f3; border-left-color:var(--gold); color:var(--navy); }
+  .main { padding:30px clamp(16px,3vw,38px); }
+  .main h2,.director-panel > h2 { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:.5px; }
+  .main p.section-sub { color:var(--muted); line-height:1.6; }
+  .card { border:1px solid var(--border); border-radius:3px; box-shadow:none; padding:24px; }
+  .card h3 { font-family:'Barlow','Inter',sans-serif; font-weight:800; letter-spacing:0; }
+  input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=time],input[type=url],select,textarea {
+    border:1px solid #d5d8d4; border-radius:2px; background:#fff; color:var(--text);
+  }
+  input:focus,select:focus,textarea:focus { outline:2px solid rgba(201,168,76,.25); border-color:var(--gold); }
+  .btn { border-radius:2px; box-shadow:none; transition:background .15s ease,border-color .15s ease; }
+  .btn:hover { transform:none; box-shadow:none; filter:none; }
+  .btn-primary { background:var(--navy); }
+  .btn-primary:hover { background:var(--navy-2); }
+  .btn-secondary { background:#efefea; color:var(--navy); border:1px solid var(--border); }
+  .btn-danger { background:var(--danger); }
+  .item-row { border-radius:2px; border-color:var(--border); box-shadow:none; }
+  .item-row img { border-radius:2px; }
+  .toast { border-radius:2px; }
+  .blog-preview-frame { border-radius:2px; }
+  .section.active { animation:none; }
+
+  /* Sport director portal */
+  .director-panel { background:transparent; border:0; border-radius:0; padding:0; max-width:900px; }
+  .director-header { background:var(--navy); border-radius:2px; border-bottom:4px solid var(--gold); box-shadow:none; padding:24px 26px; }
+  .director-header h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(30px,5vw,42px); letter-spacing:.7px; }
+  .director-header p { color:rgba(255,255,255,.82); line-height:1.5; }
+  .director-header .btn-secondary { border-radius:2px; }
+  .director-form { border-top:3px solid var(--gold); border-radius:2px; box-shadow:none; gap:16px; }
+  .director-form > label:not([hidden]) { color:var(--navy); }
+  .director-form input:not([type=file]),.director-form select,.director-form textarea,.director-score-form input {
+    border-radius:2px; background:#fff; border-color:#d5d8d4; color:var(--text);
+  }
+  .director-form input[type=file] { border-radius:2px; border:1px dashed #b9b9ae; background:#fafaf7; }
+  .director-form input:focus,.director-form select:focus,.director-form textarea:focus,.director-score-form input:focus {
+    outline:2px solid rgba(201,168,76,.25); border-color:var(--gold);
+  }
+  .director-form .btn-primary { background:var(--navy); box-shadow:none; }
+  #sub-status:not(:empty) { border-radius:2px; }
+  .director-panel > h2 { margin:28px 0 12px; }
+  .director-submission { border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:2px; box-shadow:none; }
+  .director-status { border-radius:2px; }
+  .director-score-panel,#director-approvals,#moderation {
+    border:1px solid var(--border); border-top:3px solid var(--gold); border-left:1px solid var(--border);
+    border-radius:2px; background:#fff; box-shadow:none;
+  }
+  .director-score-panel h2 { color:var(--navy); }
+  #pending-list { gap:12px; }
+  .pending-card,.pending-card:nth-child(3n+2),.pending-card:nth-child(3n) {
+    border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:2px;
+    background:#fff; box-shadow:none;
+  }
+  .pending-card-head h3 { color:var(--navy); }
+  .pending-kind,.pending-card:nth-child(3n+2) .pending-kind,.pending-card:nth-child(3n) .pending-kind {
+    border-radius:2px; background:#f4f0e4; color:#70591d;
+  }
+  .pending-field { border-radius:2px; background:#f7f7f3; }
+  .pending-image img { border-radius:2px; border-color:var(--border); }
+  .pending-actions .btn { border-radius:2px; }
+  .moderation-empty { border-radius:2px; border-color:#d5d8d4; background:#fafaf7; }
+  @media(max-width:768px) {
+    .layout { grid-template-columns:1fr; }
+    .sidebar { background:#fff; }
+    .main { padding:20px 14px; }
+    .director-panel { width:calc(100% - 24px); }
+  }
+  @media(max-width:540px) {
+    .topbar { padding:12px 14px; gap:10px; }
+    .topbar .brand { font-size:19px; }
+    .topbar .user-info { gap:8px; }
+    .director-header { border-radius:2px; }
+    .director-panel .card { padding:16px; }
+    .director-form { padding:16px; }
+  }
+
 </style>
 </head>
 <body>
