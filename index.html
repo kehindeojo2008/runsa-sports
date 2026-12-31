@@ -129,27 +129,109 @@
     /* ── FIXTURES TABLE ── */
     #fixtures { background: #f0f4e1; }
 
-    /* ── TRACK & FIELD UPCOMING ── */
-    #track-fixtures { background: #fff8e1; }
-    .track-event-list { display: grid; gap: 14px; max-width: 900px; margin: 0 auto; }
+    /* ── TRACK & FIELD — kept in the same clean RUNSA visual style ── */
+    #track-fixtures { background: #f0f4e1; }
+    #track-fixtures .section-header { margin-bottom: 32px; }
+    .track-event-list { display: grid; gap: 18px; max-width: 1000px; margin: 0 auto; }
     .track-event-card {
-      display: grid; grid-template-columns: 60px 1fr auto; gap: 18px; align-items: center;
-      background: white; padding: 18px 22px; border-radius: 10px;
-      border-left: 5px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      transition: 0.3s;
+      display: grid;
+      grid-template-columns: 145px minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 0;
+      background: #fff;
+      border: 1px solid rgba(0,33,71,.08);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,33,71,.06);
+      transition: box-shadow .25s ease, transform .25s ease;
     }
-    .track-event-card:hover { transform: translateX(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
-    .track-event-icon { font-size: 36px; text-align: center; }
-    .track-event-body h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--navy); letter-spacing: 1px; margin-bottom: 4px; }
-    .track-event-cat { font-size: 13px; color: #888; font-weight: 600; margin-bottom: 4px; }
-    .track-event-meta { font-size: 13px; color: #555; }
-    .track-event-status { padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; }
-    .track-event-status.upcoming { background: #5cfd2b; color: var(--navy); }
-    .track-event-status.live { background: #ff3b30; color: white; animation: pulse 1.5s infinite; }
-    @media (max-width: 600px) {
-      .track-event-card { grid-template-columns: 40px 1fr; }
-      .track-event-status { grid-column: 1 / -1; justify-self: start; }
-      .track-event-icon { font-size: 28px; }
+    .track-event-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,33,71,.11);
+    }
+    .track-event-date {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 22px;
+      background: var(--navy);
+      border-bottom: 3px solid var(--gold);
+      color: #fff;
+    }
+    .track-date-label {
+      color: var(--gold);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .track-event-date strong {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .track-event-body { min-width: 0; padding: 20px 24px; align-self: center; }
+    .track-event-body h3 {
+      color: var(--navy);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: .7px;
+      line-height: 1.15;
+      margin: 3px 0 8px;
+    }
+    .track-event-cat {
+      color: var(--gold-dark);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .track-event-meta { color: #5d6670; font-size: 13px; line-height: 1.6; }
+    .track-event-notes { color: #68717a; font-size: 13px; margin-top: 7px; line-height: 1.5; }
+    .track-event-status {
+      align-self: center;
+      justify-self: end;
+      margin: 20px 22px;
+      padding: 7px 11px;
+      border: 1px solid #d7dce1;
+      border-radius: 3px;
+      color: var(--navy);
+      background: #f5f6f7;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .track-event-status.live {
+      color: #fff;
+      background: #b52b2b;
+      border-color: #b52b2b;
+    }
+    @media (max-width: 700px) {
+      .track-event-card { grid-template-columns: 1fr auto; }
+      .track-event-date {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 12px;
+        padding: 11px 16px;
+        border-bottom-width: 2px;
+      }
+      .track-event-date strong { font-size: 15px; }
+      .track-event-body { padding: 16px; }
+      .track-event-body h3 { font-size: 22px; }
+      .track-event-status { margin: 16px 12px 16px 0; }
+    }
+    @media (max-width: 420px) {
+      .track-event-card { grid-template-columns: 1fr; }
+      .track-event-status { justify-self: start; margin: 0 16px 16px; }
     }
     .table-wrapper { width: 100%; overflow-x: auto; background: white; border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; min-width: 600px; }
