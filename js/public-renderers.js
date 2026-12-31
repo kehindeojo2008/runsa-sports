@@ -4,12 +4,12 @@ import { collection, getDocs, query, orderBy, doc, getDoc } from "./content.js";
 
 async function fetchAll(name, orderField='createdAt', dir='desc') {
   try {
-    const q = query(collection(db, name), orderBy(orderField, dir));
+    const q = { ...query(collection(db, name), orderBy(orderField, dir)), published: true };
     const snap = await getDocs(q);
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch {
     try {
-      const snap = await getDocs(collection(db, name));
+      const snap = await getDocs({ ...collection(db, name), published: true });
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch { return []; }
   }
@@ -120,7 +120,7 @@ export async function loadFixturesForIndex(tbodySelector) {
   const now = Date.now();
   const items = (await fetchAll('fixtures'))
     .filter(f => (f.status||'upcoming') !== 'completed')
-    .filter(f => !shouldHideFixture(f, now));
+    ;
   const section = document.getElementById('fixtures');
   if (!items.length) {
     if (section) section.hidden = true;
@@ -156,7 +156,7 @@ export async function loadFixtureCards(containerSelector) {
   const container = document.querySelector(containerSelector);
   if (!container) return;
   const now = Date.now();
-  const items = (await fetchAll('fixtures')).filter(f => !shouldHideFixture(f, now));
+  const items = await fetchAll('fixtures');
   if (!items.length) return;
   // Remove the "No matches added yet" placeholder once real fixtures exist.
   const emptyMsg = document.getElementById('fixtures-empty-msg');
