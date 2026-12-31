@@ -266,13 +266,17 @@ export async function loadTrackFixturesForIndex(containerSelector) {
     const card = document.createElement('div');
     card.className = 'track-event-card';
     card.innerHTML = `
-      <div class="track-event-icon">🏃</div>
-      <div class="track-event-body">
-        <h3>${escapeHtml(it.event||'')}</h3>
-        <p class="track-event-cat">${escapeHtml(it.category||'')}${it.notes?' · '+escapeHtml(it.notes):''}</p>
-        <p class="track-event-meta">📅 ${escapeHtml(it.date||'')} · ⏰ ${escapeHtml(it.time||'')}${it.venue?' · 📍 '+escapeHtml(it.venue):''}</p>
+      <div class="track-event-date">
+        <span class="track-date-label">Event date</span>
+        <strong>${escapeHtml(it.date||'Date to be announced')}</strong>
       </div>
-      <span class="track-event-status ${isLive?'live':'upcoming'}">${isLive?'● LIVE':'UPCOMING'}</span>`;
+      <div class="track-event-body">
+        ${it.category?'<p class="track-event-cat">'+escapeHtml(it.category)+'</p>':''}
+        <h3>${escapeHtml(it.event||'Track & Field Event')}</h3>
+        <p class="track-event-meta">${[it.time ? 'Time: '+escapeHtml(it.time) : '', it.venue ? 'Venue: '+escapeHtml(it.venue) : ''].filter(Boolean).join(' · ')}</p>
+        ${it.notes?'<p class="track-event-notes">'+escapeHtml(it.notes)+'</p>':''}
+      </div>
+      <span class="track-event-status ${isLive?'live':'upcoming'}">${isLive?'LIVE':'UPCOMING'}</span>`;
     frag.appendChild(card);
   });
   container.appendChild(frag);
