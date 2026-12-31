@@ -366,7 +366,7 @@
   <p id="fixtures-empty-msg" class="empty-msg" role="status" hidden>No results are available at the moment. Please check back later.</p>
 
   <!-- TRACK & FIELD RESULTS (shown on All Sports + Athletics, hidden on Football/Basketball/Volleyball) -->
-  <section class="track-results-section" id="track-results-section">
+  <section class="track-results-section" id="track-results-section" hidden data-empty="true">
     <h2 class="section-title">Track & Field Results</h2>
     <p class="section-subtitle">Recent event finishes &amp; podiums</p>
     <div class="track-results-grid" id="track-results-grid"></div>
@@ -440,7 +440,7 @@
     // Helper: only show the Track section when it actually has content (renderer marks it data-empty="true" when not).
     function showTrackIfNotEmpty() {
       if (!trackSection) return;
-      trackSection.style.display = (trackSection.dataset.empty === 'true') ? 'none' : 'block';
+      trackSection.hidden = trackSection.dataset.empty === 'true';
     }
 
     function applyFilter(filter) {
@@ -458,7 +458,7 @@
       } else {
         // Single-sport view (football / basketball / volleyball): always hide track section, show matching cards.
         if (fixturesContainer) fixturesContainer.style.display = 'block';
-        if (trackSection) trackSection.style.display = 'none';
+        if (trackSection) trackSection.hidden = true;
         cards.forEach(card => {
           card.style.display = (card.dataset.sport === filter) ? 'grid' : 'none';
         });
