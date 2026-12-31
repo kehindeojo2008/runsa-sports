@@ -558,11 +558,14 @@
     const trackEmpty = document.getElementById('track-fixtures-empty');
     const trackSection = document.getElementById('track-fixtures-page');
     const hasTrackEvents = !!(trackList && trackList.querySelector('.track-event-card'));
-    if (trackSection) trackSection.dataset.empty = hasTrackEvents ? 'false' : 'true';
+    if (trackSection) {
+      trackSection.dataset.empty = hasTrackEvents ? 'false' : 'true';
+      trackSection.style.display = hasTrackEvents ? 'block' : 'none';
+    }
     if (trackEmpty) trackEmpty.hidden = hasTrackEvents;
     const fixtureContainer = document.querySelector('.fixtures-container');
     const emptyMessage = document.getElementById('fixtures-empty-msg');
-    if (emptyMessage) emptyMessage.hidden = !!(fixtureContainer && fixtureContainer.querySelector('.match-card'));
+    if (emptyMessage) emptyMessage.hidden = !!((fixtureContainer && fixtureContainer.querySelector('.match-card')) || hasTrackEvents);
     
     loadNextBigMatch();
     startFixtureLiveTicker();
